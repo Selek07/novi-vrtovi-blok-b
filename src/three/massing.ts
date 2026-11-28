@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferGeometry, EdgesGeometry, ExtrudeGeometry, Shape } from 'three'
 
 /** Massing model of the photographed building, written by tools/calibrate.py (metres, Y up, Z towards the camera). */
-export interface BoxVolume { id: string; kind: 'box'; x: [number, number]; y: [number, number]; z: [number, number]; label: string }
+export interface BoxVolume { id: string; kind: 'box'; x: [number, number]; y: [number, number]; z: [number, number]; levels: [number, number]; label: string }
 export interface PrismVolume {
   id: string; kind: 'prism'; z: [number, number]; y0: number; profile: [number, number][]; label: string
   /** top of the parapet in front of the penthouse: on the hero only the part above it belongs to level 5 */
@@ -41,8 +41,9 @@ export function volumeGeometry(v: Volume, hero = false): BufferGeometry {
 }
 
 /** The part of a volume that belongs to one floor band (null if the volume has nothing on that floor). */
-export function sliceGeometry(v: Volume, band: FloorBand, lastBoxLevel = 4): BufferGeometry | null {
+export function sliceGeometry(v: Volume, band: FloorBand): BufferGeometry | null {
   if (v.kind === 'prism') return band.level === 5 ? prismGeo(v, true) : null
+  const lastBoxLevel = v.levels[1]
   if (band.level > lastBoxLevel) return null
   const y0 = Math.max(v.y[0], band.y0)
   const y1 = band.level === lastBoxLevel ? v.y[1] : Math.min(v.y[1], band.y1)   // top band runs up to the parapet

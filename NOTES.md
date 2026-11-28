@@ -28,9 +28,28 @@ Vanishing points: front facade (4660, 701), side facade (−296, 691), verticals
   penthouses. These only matter when the camera leaves the photo pose.
 - The P floor reads shorter (2.55 m from terrain to the first slab line) than the upper floors; that is how the
   render draws it.
-- Not modelled yet: the low wing behind block A (far left) and the set-back wing right of block C (add in M2 so
-  hover covers them), the parapet gap above the white frame's left end.
+- Not modelled: the low wing behind block A (far left, mostly behind trees) and the parapet gap above the white
+  frame's left end. (The wing right of block C was added in M2.)
 
 ## World frame
 Metres. Origin = near corner of block A at the P floor level line (balcony slab bottom = level·3.1 − 0.25).
 X along the front facade (right), Y up, Z out of the front facade towards the camera.
+
+## Milestones 2–3 (hero hover, transition, floor cut, panels)
+- Data: `tools/build_plans.py` → `src/data/apartments.json` (v1 data.js, crops verified identical to v1: 0.000 m),
+  `public/plans/<code>.jpg` (86, ≤1400 px), `public/gallery/<type>/*.webp` (59, ≤1400 px, checked: no people).
+  Gallery rule: 1–2 rooms blok-B-interier · 3 rooms vzorčno-3 + opremljeno-3 · 4+ vzorčno-4 · B-5N penthouse.
+- Layout (`src/three/layout.ts`): v1's two rows along a corridor in the middle of the 15.8 m deep footprint; the front
+  row skips the recessed connector, rows follow the volumes on that level (the right wing only has P–3N), one uniform
+  scale per floor: P 0.72 (gardens), 1N/2N 0.92, 3N 0.93, 4N 0.73 (the 110 m² corner flat B-4N-13), penthouse 0.95
+  (penthouses on the main and right roofs). Balconies may reach 1.8 m past the facade, gardens 3.5 m. Illustrative.
+- Massing additions: right wing (fitted from its window heads; P–3N), 20 balcony boxes back-projected from the photo
+  (used by the hover band and the 3D model).
+- Hero hover: raycast + depth pre-pass on the massing, warm fill + slab edges + CSS glow. Phones: the building fills
+  the width under the header ('fit' layout), the card sits under the photo.
+- Transition: the facades carry the photo (projective texturing from camera.json), so the dissolve is seamless; the
+  floors above lift up (7 m + 2.2 m per level) and fade away carrying their own photo texture; the camera glides from
+  the photo intrinsics to a centred frustum (power3.inOut 2.1 s) while the photo blends into plain building colours.
+- Screenshots from M2 on are not committed (reproduce with `node scripts/shots.mjs m2`), reports are.
+- Not done yet (M4–M6): collapsible phone sheet (the lengthwise floor view is narrow on phones), dark/dusk theme,
+  performance pass, single-file offline build.

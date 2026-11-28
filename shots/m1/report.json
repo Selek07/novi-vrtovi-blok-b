@@ -1,6 +1,6 @@
 {
  "milestone": "m1",
- "when": "2026-11-28T13:12:44.564Z",
+ "when": "2026-11-28T19:30:11.054Z",
  "pages": [
   {
    "name": "overlay-desktop",
@@ -39,12 +39,12 @@
     "height": 820
    },
    "residuals": {
-    "rms": 0.5527599361420881,
-    "max": 2.6216722905251766,
+    "rms": 0.5527599361420769,
+    "max": 2.6216722905252214,
     "n": 192,
     "over5": 0
    },
-   "mode": "contain",
+   "mode": "fit",
    "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)"
   },
   {
@@ -78,7 +78,7 @@
   {
    "name": "overlay-mobile: max reprojection error < 5 px",
    "ok": true,
-   "value": 2.6216722905251766
+   "value": 2.6216722905252214
   },
   {
    "name": "overlay-native: max reprojection error < 5 px",

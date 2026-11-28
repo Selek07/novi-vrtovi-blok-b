@@ -237,20 +237,30 @@ def massing_from(p):
     xM1 = 38.0                                    # main body runs on behind the right balcony stack (K boxes end at x=37.9)
     zK = -6.5                                     # connector facade: set back, C's side face is visible to z=-6 (assumed)
     vols = [
-        dict(id='M', kind='box', x=[0, xM1], z=[-dM, 0], y=[ground, p.hA], label='glavni volumen'),
-        dict(id='B', kind='box', x=[p.xB0, p.xB1], z=[0, p.pB], y=[ground, p.hB], label='beli okvir', depth='assumed 0.45 m'),
-        dict(id='K', kind='box', x=[xM1, p.xC0], z=[-dM, zK], y=[ground, p.hB], label='povezovalni del', depth='assumed'),
-        dict(id='C', kind='box', x=[p.xC0, p.xC1], z=[-dM, p.zC], y=[ground, p.hC], label='desni volumen', depth='assumed = A'),
+        dict(id='M', kind='box', x=[0, xM1], z=[-dM, 0], y=[ground, p.hA], levels=[0, 4], label='glavni volumen'),
+        dict(id='B', kind='box', x=[p.xB0, p.xB1], z=[0, p.pB], y=[ground, p.hB], levels=[0, 4], label='beli okvir', depth='assumed 0.45 m'),
+        dict(id='K', kind='box', x=[xM1, p.xC0], z=[-dM, zK], y=[ground, p.hB], levels=[0, 4], label='povezovalni del', depth='assumed'),
+        dict(id='C', kind='box', x=[p.xC0, p.xC1], z=[-dM, p.zC], y=[ground, p.hC], levels=[0, 4], label='desni volumen', depth='assumed = A'),
         dict(id='P1', kind='prism', z=[-dM, -p.sP], y0=yR, yclip=p.hA,
              profile=[[p.xP0, yR], [p.xP0, p.hP0], [p.xPr, p.hPr], [p.xP1, p.hP1], [p.xP1, yR]], label='penthouse levo'),
         dict(id='CP', kind='prism', z=[-12.4, p.zCP], y0=yR, yclip=p.hC,
              profile=[[p.xC0, yR], [p.xC0, p.hCP0], [p.xCPr, p.hCPr], [p.xCP1, p.hCP1], [p.xCP1, yR]], label='penthouse desno'),
     ]
-    balconies = [
-        dict(id='A.balcH', x=[3.0, 8.7], z=[0, p.zH], slab=[slab(k) for k in (2, 4)]),
-        dict(id='A.balcR', x=[4.6, 10.5], z=[0, p.zR], slab=[k * FH + p.bR for k in (1, 3)]),
-        dict(id='K.balc', x=[34.05, 37.9], z=[0, p.zKb], slab=[k * FH + p.bK for k in (1, 2, 3, 4)]),
-    ]
+    # right wing of block C: fitted from its window heads (spacing 97 px -> same facade plane as C, 3 storeys + P)
+    xR1, hR = 70.08, 13.93
+    vols.append(dict(id='R', kind='box', x=[p.xC1, xR1], z=[-dM, -0.12], y=[ground, hR], levels=[0, 3], label='desno krilo'))
+    # balcony boxes (slab bottom .. railing top), front faces back-projected from the photo at their slab height
+    def balc(stack, z, b, spans):
+        return [dict(id=f'{stack}.L{k}', level=k, x=list(x), z=[0.0, round(z, 3)], y=[round(k * FH + b, 3), round(k * FH + b + 1.35, 3)])
+                for k, x in spans.items()]
+    balconies = (
+        balc('A.hedge', p.zH, B_H, {4: (1.35, 6.84), 2: (1.34, 6.66)}) +
+        balc('A.rail', p.zR, p.bR, {3: (2.18, 7.96), 1: (2.17, 7.65)}) +
+        balc('B.left', p.zBb, p.bB, {k: (11.59, 16.53) for k in (1, 2, 3, 4)}) +
+        balc('B.right', p.zBb, p.bB, {4: (22.57, 28.23), 3: (24.39, 30.46), 2: (22.59, 28.26), 1: (24.41, 30.49)}) +
+        balc('K', p.zKb, p.bK, {k: (34.05, 37.9) for k in (1, 2, 3, 4)}) +
+        balc('C', p.zCb, p.bC, {4: (49.02, 57.24), 3: (47.43, 57.11), 2: (49.08, 57.14), 1: (47.49, 57.34)})
+    )
     floors = [dict(level=0, y0=ground, y1=slab(1), floor_y=ground + 0.05)]
     floors += [dict(level=k, y0=slab(k), y1=slab(k + 1) if k < 4 else p.hA, floor_y=slab(k) + 0.30) for k in range(1, 5)]
     floors.append(dict(level=5, y0=yR, y1=max(p.hPr, p.hCPr), floor_y=yR))

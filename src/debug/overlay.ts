@@ -11,7 +11,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import cameraData from '../data/camera.json'
 import massingData from '../data/massing.json'
 import { PhotoCamera, type CameraData } from '../three/photoCamera'
-import { heroLayout } from '../three/layout'
+import { heroLayout } from '../three/photoRect'
 import { edgesOf, sliceGeometry, volumeGeometry, type MassingData } from '../three/massing'
 
 const CAM = cameraData as unknown as CameraData
@@ -116,7 +116,7 @@ export function runOverlay(root: HTMLElement): void {
     const L = heroLayout(vw, vh, CAM.image.w, CAM.image.h)
     Object.assign(hero.style, { left: L.area.x + 'px', top: L.area.y + 'px', width: L.area.w + 'px', height: L.area.h + 'px' })
     Object.assign(main.style, { left: L.img.x - L.area.x + 'px', top: L.img.y - L.area.y + 'px', width: L.img.w + 'px', height: L.img.h + 'px' })
-    blur.style.opacity = L.mode === 'contain' ? '1' : '0'
+    blur.style.opacity = L.mode === 'cover' ? '0' : '1'
     const dpr = Math.min(devicePixelRatio, vw < 760 ? 1.75 : 2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(vw, vh, false)

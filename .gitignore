@@ -6,3 +6,9 @@ tools/__pycache__/
 tools/out/cache/
 .DS_Store
 tools/out/*.png
+# screenshots are reproducible (node scripts/shots.mjs mN); keep only the reports in git from M2 on
+shots/m2/*.png
+shots/m3/*.png
+shots/m4/*.png
+shots/m5/*.png
+shots/m6/*.png

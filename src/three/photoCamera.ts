@@ -1,5 +1,5 @@
 import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three'
-import type { Rect } from './layout'
+import type { Rect } from './photoRect'
 
 /** Calibrated hero camera, written by tools/calibrate.py (OpenCV pinhole: u = f·x/z + cx, v = f·y/z + cy). */
 export interface CameraData {

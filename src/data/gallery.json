@@ -1,0 +1,310 @@
+{
+ "types": {
+  "blok-b": [
+   {
+    "src": "gallery/blok-b/01.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/02.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/03.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/04.webp",
+    "w": 1400,
+    "h": 788
+   },
+   {
+    "src": "gallery/blok-b/05.webp",
+    "w": 1400,
+    "h": 781
+   },
+   {
+    "src": "gallery/blok-b/06.webp",
+    "w": 1400,
+    "h": 781
+   },
+   {
+    "src": "gallery/blok-b/07.webp",
+    "w": 1400,
+    "h": 781
+   },
+   {
+    "src": "gallery/blok-b/08.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/09.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/10.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/11.webp",
+    "w": 1400,
+    "h": 788
+   },
+   {
+    "src": "gallery/blok-b/12.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/13.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/14.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/blok-b/15.webp",
+    "w": 1400,
+    "h": 939
+   }
+  ],
+  "vzorcno-3": [
+   {
+    "src": "gallery/vzorcno-3/01.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/02.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/03.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/04.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/05.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/06.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/07.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/08.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/09.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/10.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/11.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-3/12.webp",
+    "w": 1400,
+    "h": 933
+   }
+  ],
+  "opremljeno-3": [
+   {
+    "src": "gallery/opremljeno-3/01.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/02.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/03.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/04.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/05.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/06.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/07.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/08.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/opremljeno-3/09.webp",
+    "w": 1400,
+    "h": 933
+   }
+  ],
+  "vzorcno-4": [
+   {
+    "src": "gallery/vzorcno-4/01.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/02.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/03.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/04.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/05.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/06.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/07.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/08.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/09.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/vzorcno-4/10.webp",
+    "w": 1400,
+    "h": 933
+   }
+  ],
+  "penthouse": [
+   {
+    "src": "gallery/penthouse/01.webp",
+    "w": 1400,
+    "h": 939
+   },
+   {
+    "src": "gallery/penthouse/02.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/03.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/04.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/05.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/06.webp",
+    "w": 933,
+    "h": 1400
+   },
+   {
+    "src": "gallery/penthouse/07.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/08.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/09.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/10.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/11.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/12.webp",
+    "w": 1400,
+    "h": 933
+   },
+   {
+    "src": "gallery/penthouse/13.webp",
+    "w": 1400,
+    "h": 933
+   }
+  ]
+ },
+ "rule": "1-2 rooms: blok-b; 3 rooms: vzorcno-3 + opremljeno-3; 4+ rooms: vzorcno-4; B-5N-*: penthouse"
+}

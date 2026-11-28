@@ -80,12 +80,100 @@ async function m1(browser, base) {
   await ctx.close()
 }
 
+// ---------------------------------------------------------------- milestones 2+3: hero hover → floor → apartment
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+async function idle(page, timeout = 30000) {
+  await page.waitForFunction(() => window.__nv && window.__nv.ready && !window.__nv.state().busy, null, { timeout })
+  await sleep(250)
+}
+async function m2(browser, base) {
+  const only = process.env.NV_ONLY || ''
+  for (const [vpName, vp, opts] of [['desktop', DESKTOP, {}], ['mobile', MOBILE, { mobile: true, dpr: 3 }]]) {
+    if (only && only !== vpName) continue
+    const { ctx, page } = await openPage(browser, `${base}/`, vp, opts)
+    const shot = async (name, extra = {}) => {
+      await page.screenshot({ path: join(OUT, `${name}-${vpName}.png`) })
+      report.pages.push({ name: `${name}-${vpName}`, ...extra })
+    }
+    await idle(page)
+    await shot('hero')
+    // hover every floor on the photo (real mouse moves at the model-projected floor centre)
+    for (const f of vpName === 'desktop' ? [0, 1, 2, 3, 4, 5] : [2, 5]) {
+      const pt = await page.evaluate(f => window.__nv.floorPoint(f), f)
+      await page.mouse.move(pt.x, pt.y)
+      await sleep(250)
+      const st = await page.evaluate(() => document.querySelector('.fl-row.on')?.getAttribute('data-f'))
+      report.checks.push({ name: `${vpName}: hover floor ${f} lights card row ${f}`, ok: st === String(f), value: st })
+      await shot(`hero-hover-${f}`)
+    }
+    // click floor 2 with GSAP slowed 5x and capture the dissolve / lift-away / glide
+    const pt = await page.evaluate(() => window.__nv.floorPoint(2))
+    await page.evaluate(() => { window.__nv.gsap.globalTimeline.timeScale(0.2) })
+    await page.mouse.move(pt.x, pt.y); await sleep(150)
+    const t0 = Date.now()
+    await page.mouse.click(pt.x, pt.y)
+    const total = 2.75 / 0.2 * 1000
+    for (const pct of [12, 25, 50, 75]) {
+      const wait = t0 + total * pct / 100 - Date.now()
+      if (wait > 0) await sleep(wait)
+      await shot(`transition-${pct}`)
+    }
+    await page.evaluate(() => { window.__nv.gsap.globalTimeline.timeScale(1) })
+    await idle(page)
+    const st = await page.evaluate(() => window.__nv.state())
+    report.checks.push({ name: `${vpName}: floor 2 opened`, ok: st.mode === 'floor' && st.floor === 2, value: JSON.stringify(st) })
+    await shot('floor-2')
+    // hover + open an apartment through its 3D label
+    const lp = await page.evaluate(() => window.__nv.labelPoint('B-2N-05'))
+    if (lp) { await page.mouse.move(lp.x, lp.y); await sleep(400); if (vpName === 'desktop') await shot('floor-2-hover-apt') }
+    if (lp) await page.mouse.click(lp.x, lp.y)
+    else await page.evaluate(() => { window.__nv.selectApt('B-2N-05') })
+    await idle(page)
+    const sa = await page.evaluate(() => window.__nv.state())
+    report.checks.push({ name: `${vpName}: apartment B-2N-05 opened`, ok: sa.mode === 'apt' && sa.apt === 'B-2N-05', value: JSON.stringify(sa) })
+    await shot('apt-B-2N-05')
+    if (vpName === 'mobile') { await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(200); await shot('apt-B-2N-05-card-bottom') }
+    // plan lightbox and gallery lightbox
+    await page.click('#plan'); await sleep(500); await shot('apt-plan-lightbox')
+    await page.keyboard.press('Escape'); await sleep(200)
+    const gal = await page.$('.gal button')
+    if (gal) { await gal.click(); await sleep(600); await shot('apt-gallery-lightbox'); await page.keyboard.press('Escape'); await sleep(200) }
+    // enquiry form (demo)
+    const ask = await page.$('#ask')
+    if (ask) {
+      await ask.click(); await page.fill('#fm input[name=n]', 'Test Demo'); await page.fill('#fm input[name=e]', 'demo@example.com')
+      await page.click('#fm button[type=submit]'); await sleep(200)
+      const ok = await page.evaluate(() => !!document.querySelector('.ok'))
+      report.checks.push({ name: `${vpName}: enquiry form shows the demo message`, ok, value: ok })
+    }
+    // filters on the floor panel
+    await page.keyboard.press('Escape'); await idle(page)
+    await page.click('#rc button[data-r="2"]'); await sleep(400)
+    await shot('floor-2-filter-2rooms')
+    await page.click('#rc button[data-r="0"]'); await sleep(200)
+    // floor switch up, then the penthouse and the ground floor
+    await page.click('#up'); await idle(page); await shot('floor-3')
+    await page.evaluate(() => { window.__nv.openFloor(5) }); await idle(page); await shot('floor-5')
+    await page.evaluate(() => { window.__nv.openFloor(0) }); await idle(page); await shot('floor-0')
+    // EN toggle on the floor panel
+    if (vpName === 'desktop') { await page.click('#lang button[data-lang=en]'); await sleep(200); await shot('floor-0-en'); await page.click('#lang button[data-lang=sl]') }
+    // back to the photo
+    await page.keyboard.press('Escape'); await idle(page)
+    const sh = await page.evaluate(() => window.__nv.state())
+    report.checks.push({ name: `${vpName}: back to hero`, ok: sh.mode === 'hero', value: JSON.stringify(sh) })
+    await shot('hero-back')
+    report.layouts = await page.evaluate(() => window.__nv.layouts())
+    await ctx.close()
+  }
+}
+
 const server = await createServer({ root: ROOT, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' })
 await server.listen()
 const base = 'http://127.0.0.1:5199'
 const browser = await launch()
 try {
   if (MS === 'm1') await m1(browser, base)
+  else if (MS === 'm2') await m2(browser, base)
   else throw new Error(`unknown milestone ${MS}`)
 } finally {
   await browser.close()
@@ -94,6 +182,6 @@ try {
 report.checks.push({ name: 'zero console errors', ok: report.errors.length === 0, value: report.errors.length })
 writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 1))
 for (const c of report.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}  (${c.value})`)
-for (const p of report.pages) console.log(`  ${p.name}: ${p.mode}, rms ${p.residuals.rms.toFixed(2)} px, max ${p.residuals.max.toFixed(2)} px, n ${p.residuals.n}, gl ${p.gl}`)
+for (const p of report.pages) if (p.residuals) console.log(`  ${p.name}: ${p.mode}, rms ${p.residuals.rms.toFixed(2)} px, max ${p.residuals.max.toFixed(2)} px, n ${p.residuals.n}, gl ${p.gl}`)
 report.errors.forEach(e => console.log('  ERR ' + e))
 process.exit(report.checks.every(c => c.ok) ? 0 : 1)

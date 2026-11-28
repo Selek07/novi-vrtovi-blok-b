@@ -1,0 +1,442 @@
+// Novi vrtovi v2: one continuous scene. Hero photo with model-driven floor hover → the photo dissolves into
+// the calibrated 3D model → floors above lift up and fade away → camera glides over the opened floor →
+// apartment card. Back always reverses the same motion.
+import {
+  DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  WebGLRenderer,
+} from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import gsap from 'gsap'
+import cameraData from './data/camera.json'
+import massingData from './data/massing.json'
+import apartmentsData from './data/apartments.json'
+import galleryData from './data/gallery.json'
+import type { Apartment, GalleryData } from './data/types'
+import { PhotoCamera, type CameraData } from './three/photoCamera'
+import { heroLayout, MOBILE_MAX, type HeroLayout } from './three/photoRect'
+import type { MassingData } from './three/massing'
+import { facadeShared } from './three/facade'
+import { World, liftOf } from './three/world'
+import { HeroLayer } from './three/heroLayer'
+import { FloorCut, WALL_H } from './three/floorCut'
+import { layoutFloor, type FloorLayout } from './three/layout'
+import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
+import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
+import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type PanelActions } from './ui/panel'
+
+const CAM = cameraData as unknown as CameraData
+const MASS = massingData as unknown as MassingData
+const APTS = (apartmentsData as unknown as { apartments: Apartment[] }).apartments
+const GAL = galleryData as unknown as GalleryData
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const D = (s: number) => (reduce ? 0 : s)
+
+declare global { interface Window { __nv?: Record<string, unknown> } }
+
+export function runApp(root: HTMLElement): void {
+  const small = innerWidth < MOBILE_MAX
+  const heroSrc = small ? 'hero/hero-1600.webp' : 'hero/hero.webp'
+  root.innerHTML = `
+    <div id="stagebg"></div>
+    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""></div>
+    <canvas id="gl" class="glow"></canvas>
+    <div id="labels" class="off"></div>
+    <div id="tip" class="glass"></div>
+    <header>
+      <div class="brand glass">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="12" height="20" rx="1.5" fill="#6f5e55"/><rect x="18" y="8" width="16" height="26" rx="1.5" fill="#f3efe8" stroke="#6f5e55" stroke-width="1.6"/><rect x="18" y="5" width="16" height="5" rx="1" fill="#c8783e"/><path d="M4 35h32" stroke="#6f5e55" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><b>Novi vrtovi</b><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav></div>
+      </div>
+      <div class="lang glass" role="group" id="lang"><button data-lang="sl">SL</button><button data-lang="en">EN</button></div>
+    </header>
+    <aside id="panel" class="glass hcard" aria-live="polite"></aside>
+    <div id="hint" class="glass"></div>
+    <div id="lightbox" role="dialog" aria-modal="true"><img alt=""><span class="count"></span>
+      <button class="lb-nav lb-prev" aria-label="prev">‹</button><button class="lb-nav lb-next" aria-label="next">›</button><button class="x">×</button></div>`
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!
+  const heroEl = $('#hero'), heroImg = heroEl.querySelector<HTMLImageElement>('.hero-main')!, heroBlur = heroEl.querySelector<HTMLImageElement>('.hero-blur')!
+  const canvas = $<HTMLCanvasElement>('#gl'), labelsEl = $('#labels'), tip = $('#tip'), panel = $('#panel'), hint = $('#hint'), lb = $('#lightbox')
+
+  // ---------------------------------------------------------------- data
+  const floors: Apartment[][] = [0, 1, 2, 3, 4, 5].map(f => APTS.filter(a => a.floor === f).sort((a, b) => a.num - b.num))
+  const layouts: FloorLayout[] = floors.map((L, f) => layoutFloor(f, L, MASS))
+
+  // ---------------------------------------------------------------- three
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  renderer.setClearColor(0x000000, 0)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap
+  const scene = new Scene()
+  const camera = new PhotoCamera(CAM, 0.5, 2500)
+  const shared = facadeShared(CAM, camera)
+  const world = new World(MASS, shared)
+  world.group.visible = false
+  scene.add(world.group)
+  const heroLayer = new HeroLayer(MASS)
+  scene.add(heroLayer.group)
+  scene.add(new HemisphereLight(0xffffff, 0xd9d1c6, 2.1))
+  const sun = new DirectionalLight(0xffffff, 1.5)
+  sun.position.set(10, 60, 45); sun.target.position.set(32, 0, -8)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048)
+  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 30, bottom: -30, near: 1, far: 160 })
+  sun.shadow.bias = -0.0005
+  scene.add(sun, sun.target)
+  const photoTex = new TextureLoader().load(heroSrc, () => { needs = 2 })
+  photoTex.colorSpace = SRGBColorSpace
+  photoTex.anisotropy = 4
+  shared.uPhoto.value = photoTex
+  const controls = new OrbitControls(camera, canvas)
+  Object.assign(controls, { enabled: false, enableDamping: true, dampingFactor: 0.08, minDistance: 8, maxDistance: 260, maxPolarAngle: 1.45, minPolarAngle: 0.1, screenSpacePanning: true })
+  const rig = new Rig(camera, new Vector3(32, 8, -8))
+
+  // ---------------------------------------------------------------- state
+  let mode: Mode = 'hero', floor = -1, apt: Apartment | null = null, hoverF = -1, hoverA: Apartment | null = null
+  let cut: FloorCut | null = null
+  let tl: gsap.core.Timeline | null = null
+  let busy = false
+  let needs = 2
+  let lay: HeroLayout
+  let free: FreeRect = { x: 0, y: 0, w: 1, h: 1 }
+  const filt: Filters = { rooms: 0, free: false, pmin: 0, pmax: Infinity }
+  const resetPrice = (f: number) => { const [a, b] = priceBounds(floors[f]); filt.pmin = a; filt.pmax = b }
+
+  // ---------------------------------------------------------------- layout
+  const portrait = () => innerWidth / innerHeight < 0.9
+  const floorFov = () => (portrait() ? 52 : 36)
+  function layoutAll(): void {
+    const vw = innerWidth, vh = innerHeight
+    lay = heroLayout(vw, vh, CAM.image.w, CAM.image.h)
+    Object.assign(heroEl.style, { left: lay.area.x + 'px', top: lay.area.y + 'px', width: lay.area.w + 'px', height: lay.area.h + 'px' })
+    Object.assign(heroImg.style, { left: lay.img.x - lay.area.x + 'px', top: lay.img.y - lay.area.y + 'px', width: lay.img.w + 'px', height: lay.img.h + 'px' })
+    heroBlur.style.opacity = lay.mode === 'cover' ? '0' : '1'
+    document.documentElement.style.setProperty('--hero-h', lay.area.h + 'px')
+    renderer.setPixelRatio(Math.min(devicePixelRatio, vw < MOBILE_MAX ? 1.75 : 2))
+    renderer.setSize(vw, vh, false)
+    camera.fov = floorFov()
+    camera.setFrame(vw, vh, lay.img)
+    heroLayer.setResolution(vw, vh)
+    free = vw >= MOBILE_MAX ? { x: 0, y: 76, w: vw - 420, h: vh - 76 } : { x: 0, y: 64, w: vw, h: vh * 0.6 - 64 }
+    if (!busy) {
+      if (mode === 'floor') rig.view = floorView(floor)
+      else if (mode === 'apt' && apt) rig.view = aptView(apt)
+      if (mode !== 'hero') controls.target.copy(rig.view.target)
+    }
+    rig.apply()
+    needs = 2
+  }
+
+  function corners(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number): Vector3[] {
+    const p: Vector3[] = []
+    for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [y0, y1]) p.push(new Vector3(x, y, z))
+    return p
+  }
+  function baseView(target: Vector3, el: number): View {
+    const [offX, offY] = offsetFor(free, innerWidth, innerHeight)
+    return { target, az: portrait() ? -Math.PI / 2 : -0.42, el, dist: 50, photo: 0, offX, offY }
+  }
+  function floorView(f: number): View {
+    const L = layouts[f], y = MASS.floors[f].floor_y, b = L.bounds
+    const v = baseView(new Vector3((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2), portrait() ? 1.12 : 0.92)
+    v.dist = fitDistance(v, corners(b.x0, b.x1, b.z0, b.z1, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, 44)
+    return v
+  }
+  function aptView(a: Apartment): View {
+    const p = layouts[a.floor].place.get(a.code)!, y = MASS.floors[a.floor].floor_y
+    const hw = (a.fw * p.s) / 2, hd = (a.fd * p.s) / 2
+    const v = baseView(new Vector3(p.x, y, p.z), 1.0)
+    v.dist = fitDistance(v, corners(p.x - hw, p.x + hw, p.z - hd, p.z + hd, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, 48)
+    return v
+  }
+
+  // ---------------------------------------------------------------- render loop
+  const v3 = new Vector3()
+  function frame(): void {
+    requestAnimationFrame(frame)
+    const live = mode !== 'hero' || busy
+    if (controls.enabled) controls.update()
+    if (!live && needs <= 0) return
+    needs--
+    renderer.render(scene, camera)
+    if (cut && mode !== 'hero') cut.placeLabels(camera, innerWidth, innerHeight, v3)
+  }
+
+  // ---------------------------------------------------------------- hero hover
+  function setHoverF(f: number): void {
+    hoverF = f
+    if (heroLayer.setHover(mode === 'hero' && !busy ? f : -1)) needs = 2
+    panel.querySelectorAll<HTMLElement>('.fl-row').forEach(r => r.classList.toggle('on', +r.dataset.f! === f))
+    canvas.classList.toggle('hand', mode === 'hero' && f >= 0)
+    if (f < 0) tip.style.opacity = '0'
+  }
+  function showTip(f: number, x: number, y: number): void {
+    const F = floors[f], c = counts(F), L = t()
+    tip.innerHTML = `<b>${L.names[f]}</b><span>${L.availOf(c.available, F.length)}</span>`
+    tip.style.opacity = '1'
+    tip.style.transform = `translate(${x + 18}px,${y + 14}px)`
+  }
+  const inHeroArea = (x: number, y: number) => x >= lay.area.x && x <= lay.area.x + lay.area.w && y >= lay.area.y && y <= lay.area.y + lay.area.h
+
+  // ---------------------------------------------------------------- floor picking
+  const ray = new Raycaster(), ndc = new Vector2()
+  function pickApt(x: number, y: number): Apartment | null {
+    if (!cut) return null
+    ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1)
+    ray.setFromCamera(ndc, camera)
+    const h = ray.intersectObjects(cut.hits, false)[0]
+    return h ? (h.object.userData.apt as Apartment) : null
+  }
+  function setHoverA(a: Apartment | null): void {
+    if (a === hoverA) return
+    hoverA = a
+    refresh3D()
+    panel.querySelectorAll<HTMLElement>('.list button').forEach(b => b.classList.toggle('on', !!a && b.dataset.c === a.code))
+  }
+  function refresh3D(now = false): void {
+    if (!cut) return
+    const d = now ? 0 : 0.3
+    for (const c of cut.apts) {
+      const on = passes(c.a, filt), isH = hoverA === c.a, isS = apt === c.a
+      const tO = isS ? 0 : !on ? 0 : isH ? 0.36 : 0.15
+      const vO = isS ? 0 : apt ? 0.55 : !on ? 0.62 : 0
+      const fO = isS || isH ? 1 : 0
+      gsap.to((c.tint.material as unknown as { opacity: number }), { opacity: tO, duration: d, overwrite: 'auto' })
+      gsap.to((c.veil.material as unknown as { opacity: number }), { opacity: vO, duration: d, overwrite: 'auto' })
+      gsap.to((c.frame.material as unknown as { opacity: number }), { opacity: fO, duration: d, overwrite: 'auto' })
+      c.label.classList.toggle('dim', !on && !isS)
+      c.label.classList.toggle('hide', !!apt && !isS)
+      c.label.classList.toggle('on', isH || isS)
+    }
+    canvas.classList.toggle('hand', !!hoverA)
+  }
+
+  // ---------------------------------------------------------------- transitions
+  function camTween(to: View, dur: number, delay = 0, mix?: [number, number, number, number]): gsap.core.Tween {
+    if (mode !== 'hero' && controls.enabled) rig.view = rig.fromCamera(controls.target)
+    const from = cloneView(rig.view), ca = rig.currentCorr(), cb = rig.corrFor(to)
+    const p = { t: 0 }
+    return gsap.to(p, {
+      t: 1, duration: D(dur), delay: D(delay), ease: 'power3.inOut',
+      onUpdate: () => {
+        rig.lerp(from, to, p.t, ca, cb)
+        if (mix) { const [a, b, t0, t1] = mix; const k = Math.min(1, Math.max(0, (p.t - t0) / (t1 - t0))); shared.uMix.value = a + (b - a) * k }
+        rig.apply()
+      },
+    })
+  }
+  const easeMove = gsap.parseEase('power2.inOut'), easeFade = gsap.parseEase('power2.out')
+  function levelTo(k: number, lift: number, opacity: number, dur: number, delay: number): gsap.core.Tween {
+    const lv = world.levels[k]
+    const y0 = lv.group.position.y, o0 = lv.opacity
+    const p = { t: 0 }
+    // the lift eases in and out; fading out leads the movement so mid-transition frames stay clean
+    const fadeEase = opacity < o0 ? easeFade : easeMove
+    return gsap.to(p, {
+      t: 1, duration: D(dur), delay: D(delay), ease: 'none',
+      onUpdate: () => { world.setLevelLift(k, y0 + (lift - y0) * easeMove(p.t)); world.setLevelOpacity(k, o0 + (opacity - o0) * fadeEase(p.t)) },
+    })
+  }
+  function buildCut(f: number): FloorCut {
+    const fl = MASS.floors[f]
+    const c = new FloorCut(f, floors[f], layouts[f], fl.floor_y, f === 5 ? fl.floor_y - 0.3 : fl.y0, labelsEl, (a, ev) => {
+      if (ev === 'click') selectApt(a)
+      else setHoverA(ev === 'enter' ? a : null)
+    }, renderer.capabilities.getMaxAnisotropy())
+    world.group.add(c.group)
+    return c
+  }
+  function startTl(): gsap.core.Timeline {
+    tl?.kill()
+    busy = true
+    controls.enabled = false
+    return (tl = gsap.timeline({ onComplete: () => { busy = false; tl = null; if (mode !== 'hero') { controls.target.copy(rig.view.target); controls.enabled = true; controls.update() } } }))
+  }
+
+  function openFloor(f: number): void {
+    if (f < 0 || f > 5) return
+    const fromHero = mode === 'hero'
+    const prev = cut
+    resetPrice(f); if (fromHero) { filt.rooms = 0; filt.free = false }
+    floor = f; apt = null; hoverA = null
+    setHoverF(-1)
+    heroLayer.setHover(-1)
+    mode = 'floor'
+    cut = buildCut(f)
+    labelsEl.classList.add('off')
+    const target = floorView(f)
+    const T = startTl()
+    if (fromHero) {
+      canvas.classList.remove('glow')
+      rig.view = cloneView(rig.photoView); rig.setCorr(rig.corrFor(rig.photoView)); rig.apply()
+      shared.uMix.value = 1
+      world.snap(-1)
+      world.group.visible = true
+      heroLayer.group.visible = false
+      T.to(heroEl, { opacity: 0, duration: D(0.75), ease: 'power1.inOut' }, D(0.05))
+      for (let k = 5; k > f; k--) T.add(levelTo(k, liftOf(k, f), 0, 1.25, 0), D(0.35 + (k - f - 1) * 0.07))
+      T.add(levelTo(f, 0, 0, 0.6, 0), D(0.6))
+      T.add(cut.fade(1, D(0.7)), D(0.65))
+      T.add(camTween(target, 2.1, 0, [1, 0, 0.3, 0.85]), D(0.6))
+    } else {
+      if (prev) { T.add(prev.fade(0, D(0.35)), 0); T.call(() => prev.dispose(), [], D(0.4)) }
+      for (let k = 0; k <= 5; k++) T.add(levelTo(k, k > f ? liftOf(k, f) : 0, k < f ? 1 : 0, 0.8, 0), 0)
+      T.add(cut.fade(1, D(0.6)), D(0.25))
+      T.add(camTween(target, 1.2, 0, [shared.uMix.value, 0, 0, 0.5]), 0)
+    }
+    T.call(() => { labelsEl.classList.remove('off'); refresh3D(true) }, [], '>-0.15')
+    refresh3D(true)
+    render()
+  }
+
+  function toHero(): void {
+    if (mode === 'hero') return
+    const f = floor, old = cut
+    mode = 'hero'; apt = null; hoverA = null
+    labelsEl.classList.add('off')
+    const T = startTl()
+    T.add(camTween(rig.photoView, 1.7, 0, [0, 1, 0.25, 0.9]), 0)
+    if (old) T.add(old.fade(0, D(0.5)), 0)
+    T.add(levelTo(f, 0, 1, 0.55, 0), D(0.25))
+    for (let k = f + 1; k <= 5; k++) T.add(levelTo(k, 0, 1, 1.0, 0), D(0.3 + (5 - k) * 0.07))
+    T.to(heroEl, { opacity: 1, duration: D(0.5), ease: 'power1.inOut' }, D(1.3))
+    T.call(() => {
+      old?.dispose(); if (cut === old) cut = null
+      world.group.visible = false
+      heroLayer.group.visible = true
+      canvas.classList.add('glow')
+      floor = -1
+      rig.view = cloneView(rig.photoView); rig.setCorr(rig.corrFor(rig.photoView)); rig.apply()
+      needs = 2
+      render()
+    })
+    render()
+  }
+
+  function selectApt(a: Apartment): void {
+    if (a.floor !== floor) return
+    apt = a; mode = 'apt'; hoverA = null
+    const T = startTl()
+    T.add(camTween(aptView(a), 1.3), 0)
+    refresh3D()
+    render()
+  }
+  function toFloor(): void {
+    if (mode !== 'apt') return
+    apt = null; mode = 'floor'
+    const T = startTl()
+    T.add(camTween(floorView(floor), 1.2), 0)
+    refresh3D()
+    render()
+  }
+  function stepApt(d: number): void {
+    const L = floors[floor], i = apt ? L.indexOf(apt) : 0
+    selectApt(L[(i + d + L.length) % L.length])
+  }
+
+  // ---------------------------------------------------------------- UI
+  const actions: PanelActions = {
+    openFloor, toHero, toFloor, selectApt, stepApt, setHoverF: f => setHoverF(f), setHoverA,
+    filtersChanged: () => { refresh3D(); render() },
+    lightbox: (imgs, i) => openLB(imgs, i),
+  }
+  function crumbs(): void {
+    const L = t()
+    let h = `<button data-go="hero" class="${mode === 'hero' ? 'cur' : ''}">${L.block}</button>`
+    if (floor >= 0) h += `›<button data-go="floor" class="${mode === 'floor' ? 'cur' : ''}">${L.names[floor]}</button>`
+    if (apt) h += `›<button class="cur">${esc(apt.code)}</button>`
+    const el = $('#crumbs'); el.innerHTML = h
+    el.querySelectorAll<HTMLButtonElement>('[data-go]').forEach(b => b.addEventListener('click', () => { if (b.dataset.go === 'hero') toHero(); else toFloor() }))
+  }
+  let lastKey = ''
+  function render(): void {
+    const L = t()
+    document.documentElement.lang = getLang()
+    heroImg.alt = L.photoAlt
+    $('#lang').setAttribute('aria-label', L.lang)
+    $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === getLang())))
+    crumbs()
+    renderPanel(panel, { mode, floor, apt, floors, filt, hoverF }, actions, GAL)
+    const key = mode + floor + (apt?.code ?? '')
+    if (key !== lastKey) { panel.scrollTop = 0; lastKey = key }
+    hint.textContent = mode === 'hero' ? L.hintH : L.hint
+    lb.querySelector('.x')!.setAttribute('aria-label', L.close)
+  }
+
+  let lbList: { src: string; plan?: boolean; alt: string }[] = [], lbI = 0
+  function openLB(list: typeof lbList, i: number): void { lbList = list; lbI = i; showLB(); lb.classList.add('on'); lb.querySelector<HTMLButtonElement>('.x')!.focus() }
+  function showLB(): void {
+    const it = lbList[lbI], img = lb.querySelector('img')!
+    img.src = it.src; img.alt = it.alt; img.className = it.plan ? 'planimg' : ''
+    const many = lbList.length > 1
+    lb.querySelectorAll<HTMLElement>('.lb-nav').forEach(b => (b.style.display = many ? '' : 'none'))
+    lb.querySelector('.count')!.textContent = many ? t().galleryOf(lbI + 1, lbList.length) : ''
+  }
+  const stepLB = (d: number) => { lbI = (lbI + d + lbList.length) % lbList.length; showLB() }
+  function closeLB(): void { lb.classList.remove('on') }
+  lb.addEventListener('click', e => { const el = e.target as HTMLElement; if (el.classList.contains('lb-prev')) stepLB(-1); else if (el.classList.contains('lb-next')) stepLB(1); else if (el.tagName !== 'IMG') closeLB() })
+  $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang as Lang); render() }))
+
+  // ---------------------------------------------------------------- input
+  let down: { x: number; y: number } | null = null
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY } })
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return
+    if (mode === 'hero' && !busy) {
+      const f = inHeroArea(e.clientX, e.clientY) ? heroLayer.pick(e.clientX, e.clientY, innerWidth, innerHeight, camera) : -1
+      if (f !== hoverF) setHoverF(f)
+      if (f >= 0) showTip(f, e.clientX, e.clientY)
+    } else if (mode !== 'hero' && !busy) setHoverA(pickApt(e.clientX, e.clientY))
+  })
+  canvas.addEventListener('pointerleave', () => { if (mode === 'hero') setHoverF(-1); else setHoverA(null) })
+  canvas.addEventListener('pointerup', e => {
+    if (!down) return
+    const mv = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null
+    if (mv > 6 || busy) return
+    if (mode === 'hero') {
+      const f = inHeroArea(e.clientX, e.clientY) ? heroLayer.pick(e.clientX, e.clientY, innerWidth, innerHeight, camera) : -1
+      if (f >= 0) openFloor(f)
+    } else {
+      const a = pickApt(e.clientX, e.clientY)
+      if (a && a !== apt) selectApt(a)
+    }
+  })
+  addEventListener('keydown', e => {
+    if (lb.classList.contains('on')) { if (e.key === 'Escape') closeLB(); if (e.key === 'ArrowRight') stepLB(1); if (e.key === 'ArrowLeft') stepLB(-1); return }
+    if ((e.target as HTMLElement).closest('input,textarea')) return
+    if (e.key === 'Escape') { if (mode === 'apt') toFloor(); else if (mode === 'floor') toHero() }
+    if (mode === 'floor' && e.key === 'ArrowUp' && floor < 5) { e.preventDefault(); openFloor(floor + 1) }
+    if (mode === 'floor' && e.key === 'ArrowDown' && floor > 0) { e.preventDefault(); openFloor(floor - 1) }
+    if (mode === 'apt' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); stepApt(e.key === 'ArrowRight' ? 1 : -1) }
+  })
+  let rs = 0
+  addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(layoutAll) })
+
+  // ---------------------------------------------------------------- start
+  layoutAll()
+  render()
+  frame()
+  const ready = () => { needs = 2; requestAnimationFrame(() => requestAnimationFrame(() => (hooks.ready = true))) }
+  if (heroImg.complete && heroImg.naturalWidth) ready(); else heroImg.addEventListener('load', ready, { once: true })
+
+  // test hooks for scripts/shots.mjs
+  const hooks: Record<string, unknown> = {
+    ready: false, gsap,
+    state: () => ({ mode, floor, apt: apt?.code ?? null, busy, scale: floor >= 0 ? layouts[floor].scale : null }),
+    floorPoint: (f: number) => {
+      const fl = MASS.floors[f]
+      const p = f === 5 ? new Vector3(20, (fl.y0 + fl.y1) / 2 + 1, -5) : new Vector3(6, (fl.y0 + Math.min(fl.y1, fl.y0 + 3.1)) / 2, 0.01)
+      rig.apply(); p.project(camera)
+      return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight }
+    },
+    labelPoint: (code: string) => {
+      const c = cut?.apts.find(x => x.a.code === code)
+      if (!c) return null
+      const r = c.label.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    },
+    openFloor, toHero, selectApt: (code: string) => { const a = APTS.find(x => x.code === code); if (a) selectApt(a) },
+    layouts: () => layouts.map(l => ({ level: l.level, scale: l.scale })),
+  }
+  window.__nv = hooks
+  void Mesh
+}

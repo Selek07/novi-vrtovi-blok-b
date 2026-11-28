@@ -1,0 +1,237 @@
+{
+ "milestone": "m2+m3",
+ "when": "2026-11-28T19:29:35.437Z",
+ "pages": [
+  {
+   "name": "hero-desktop"
+  },
+  {
+   "name": "hero-hover-0-desktop"
+  },
+  {
+   "name": "hero-hover-1-desktop"
+  },
+  {
+   "name": "hero-hover-2-desktop"
+  },
+  {
+   "name": "hero-hover-3-desktop"
+  },
+  {
+   "name": "hero-hover-4-desktop"
+  },
+  {
+   "name": "hero-hover-5-desktop"
+  },
+  {
+   "name": "transition-12-desktop"
+  },
+  {
+   "name": "transition-25-desktop"
+  },
+  {
+   "name": "transition-50-desktop"
+  },
+  {
+   "name": "transition-75-desktop"
+  },
+  {
+   "name": "floor-2-desktop"
+  },
+  {
+   "name": "floor-2-hover-apt-desktop"
+  },
+  {
+   "name": "apt-B-2N-05-desktop"
+  },
+  {
+   "name": "apt-plan-lightbox-desktop"
+  },
+  {
+   "name": "apt-gallery-lightbox-desktop"
+  },
+  {
+   "name": "floor-2-filter-2rooms-desktop"
+  },
+  {
+   "name": "floor-3-desktop"
+  },
+  {
+   "name": "floor-5-desktop"
+  },
+  {
+   "name": "floor-0-desktop"
+  },
+  {
+   "name": "floor-0-en-desktop"
+  },
+  {
+   "name": "hero-back-desktop"
+  },
+  {
+   "name": "hero-mobile"
+  },
+  {
+   "name": "hero-hover-2-mobile"
+  },
+  {
+   "name": "hero-hover-5-mobile"
+  },
+  {
+   "name": "transition-12-mobile"
+  },
+  {
+   "name": "transition-25-mobile"
+  },
+  {
+   "name": "transition-50-mobile"
+  },
+  {
+   "name": "transition-75-mobile"
+  },
+  {
+   "name": "floor-2-mobile"
+  },
+  {
+   "name": "apt-B-2N-05-mobile"
+  },
+  {
+   "name": "apt-B-2N-05-card-bottom-mobile"
+  },
+  {
+   "name": "apt-plan-lightbox-mobile"
+  },
+  {
+   "name": "apt-gallery-lightbox-mobile"
+  },
+  {
+   "name": "floor-2-filter-2rooms-mobile"
+  },
+  {
+   "name": "floor-3-mobile"
+  },
+  {
+   "name": "floor-5-mobile"
+  },
+  {
+   "name": "floor-0-mobile"
+  },
+  {
+   "name": "hero-back-mobile"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "desktop: hover floor 0 lights card row 0",
+   "ok": true,
+   "value": "0"
+  },
+  {
+   "name": "desktop: hover floor 1 lights card row 1",
+   "ok": true,
+   "value": "1"
+  },
+  {
+   "name": "desktop: hover floor 2 lights card row 2",
+   "ok": true,
+   "value": "2"
+  },
+  {
+   "name": "desktop: hover floor 3 lights card row 3",
+   "ok": true,
+   "value": "3"
+  },
+  {
+   "name": "desktop: hover floor 4 lights card row 4",
+   "ok": true,
+   "value": "4"
+  },
+  {
+   "name": "desktop: hover floor 5 lights card row 5",
+   "ok": true,
+   "value": "5"
+  },
+  {
+   "name": "desktop: floor 2 opened",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":2,\"apt\":null,\"busy\":false,\"scale\":0.915}"
+  },
+  {
+   "name": "desktop: apartment B-2N-05 opened",
+   "ok": true,
+   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-05\",\"busy\":false,\"scale\":0.915}"
+  },
+  {
+   "name": "desktop: enquiry form shows the demo message",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "desktop: back to hero",
+   "ok": true,
+   "value": "{\"mode\":\"hero\",\"floor\":-1,\"apt\":null,\"busy\":false,\"scale\":null}"
+  },
+  {
+   "name": "mobile: hover floor 2 lights card row 2",
+   "ok": true,
+   "value": "2"
+  },
+  {
+   "name": "mobile: hover floor 5 lights card row 5",
+   "ok": true,
+   "value": "5"
+  },
+  {
+   "name": "mobile: floor 2 opened",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":2,\"apt\":null,\"busy\":false,\"scale\":0.915}"
+  },
+  {
+   "name": "mobile: apartment B-2N-05 opened",
+   "ok": true,
+   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-05\",\"busy\":false,\"scale\":0.915}"
+  },
+  {
+   "name": "mobile: enquiry form shows the demo message",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "mobile: back to hero",
+   "ok": true,
+   "value": "{\"mode\":\"hero\",\"floor\":-1,\"apt\":null,\"busy\":false,\"scale\":null}"
+  },
+  {
+   "name": "zero console errors (desktop + mobile)",
+   "ok": true,
+   "value": 0
+  }
+ ],
+ "layouts": [
+  {
+   "level": 0,
+   "scale": 0.716
+  },
+  {
+   "level": 1,
+   "scale": 0.915
+  },
+  {
+   "level": 2,
+   "scale": 0.915
+  },
+  {
+   "level": 3,
+   "scale": 0.928
+  },
+  {
+   "level": 4,
+   "scale": 0.732
+  },
+  {
+   "level": 5,
+   "scale": 0.954
+  }
+ ]
+}

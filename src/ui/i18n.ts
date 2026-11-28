@@ -1,0 +1,62 @@
+// Slovenian first, English toggle (texts from v1, plus v2 additions).
+export type Lang = 'sl' | 'en'
+
+const sl = {
+  loc: 'sl-SI', block: 'Blok B · Maribor', building: 'Stavba', pick: 'Izberite etažo',
+  lead: (n: number) => `${n} stanovanj na 6 etažah. Pokažite etažo na fotografiji ali jo izberite spodaj.`,
+  names: ['Pritličje', '1. nadstropje', '2. nadstropje', '3. nadstropje', '4. nadstropje', 'Penthouse'],
+  short: ['P', '1', '2', '3', '4', '5'],
+  availOf: (a: number, n: number) => `${a} od ${n} prostih`,
+  available: 'Prosto', reserved: 'Rezervirano', sold: 'Prodano',
+  back: 'Nazaj', backB: 'Vsa stanovanja', apts: 'stanovanj', rooms: (r: number) => `${r}-sobno`, roomsS: 'Sobe', all: 'Vse',
+  onlyFree: 'Samo prosta', price: 'Cena', priceAny: 'katerakoli', filter: 'Filter',
+  size: 'neto površina (ocena)', roomsL: 'sobe', floor: 'etaža', view: 'pogled', outdoor: 'zunanji prostor', ppm: '€/m²',
+  views: { park: 'park', dvorisce: 'dvorišče' } as Record<string, string>,
+  out: ['vrt / atrij', 'balkon / terasa', 'terasa', '—'],
+  ask: 'Pošlji povpraševanje', plan: 'Tloris', gallery: 'Notranjost (vzorčno stanovanje)', name: 'Ime in priimek', mail: 'E-pošta',
+  msg: 'Sporočilo', send: 'Pošlji', sent: 'Hvala! To je demo, sporočilo ni bilo poslano.',
+  prev: 'Prejšnje', next: 'Naslednje', up: 'Višja etaža', down: 'Nižja etaža', close: 'Zapri',
+  hint: 'Povlecite za vrtenje · kolesce za približanje · kliknite stanovanje', hintH: 'Pokažite etažo in kliknite',
+  demo: 'Demo za predstavitev. Cene in statusi so ilustrativni.',
+  layoutNote: 'Razporeditev stanovanj v etaži je ponazoritev, dokler ne prejmemo tlorisov celotnih etaž.',
+  noMatch: 'Ni stanovanj, ki ustrezajo filtru.', from: 'od', to: 'do', photoAlt: 'Večstanovanjski objekt Novi vrtovi, Maribor',
+  lang: 'Jezik', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Povečaj tloris',
+}
+export type Texts = typeof sl
+
+const en: Texts = {
+  loc: 'en-GB', block: 'Block B · Maribor', building: 'Building', pick: 'Choose a floor',
+  lead: (n: number) => `${n} apartments on 6 floors. Point at a floor on the photo or pick one below.`,
+  names: ['Ground floor', '1st floor', '2nd floor', '3rd floor', '4th floor', 'Penthouse'],
+  short: ['G', '1', '2', '3', '4', '5'],
+  availOf: (a: number, n: number) => `${a} of ${n} available`,
+  available: 'Available', reserved: 'Reserved', sold: 'Sold',
+  back: 'Back', backB: 'All apartments', apts: 'apartments', rooms: (r: number) => `${r}-room`, roomsS: 'Rooms', all: 'All',
+  onlyFree: 'Available only', price: 'Price', priceAny: 'any', filter: 'Filter',
+  size: 'net area (estimate)', roomsL: 'rooms', floor: 'floor', view: 'view', outdoor: 'outdoor space', ppm: '€/m²',
+  views: { park: 'park', dvorisce: 'courtyard' },
+  out: ['garden / atrium', 'balcony / terrace', 'terrace', '—'],
+  ask: 'Send an enquiry', plan: 'Floor plan', gallery: 'Interior (show apartment)', name: 'Full name', mail: 'Email',
+  msg: 'Message', send: 'Send', sent: 'Thank you! This is a demo, nothing was sent.',
+  prev: 'Previous', next: 'Next', up: 'Floor above', down: 'Floor below', close: 'Close',
+  hint: 'Drag to rotate · scroll to zoom · click an apartment', hintH: 'Point at a floor and click',
+  demo: 'Pitch demo. Prices and statuses are illustrative.',
+  layoutNote: 'Apartment placement on the floor is illustrative until whole-floor plans are provided.',
+  noMatch: 'No apartments match the filter.', from: 'from', to: 'to', photoAlt: 'Novi vrtovi residential building, Maribor',
+  lang: 'Language', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Enlarge floor plan',
+}
+
+const T: Record<Lang, Texts> = { sl, en }
+let lang: Lang = 'sl'
+try { const v = localStorage.getItem('nv-lang'); if (v === 'sl' || v === 'en') lang = v } catch { /* private mode */ }
+
+export const t = (): Texts => T[lang]
+export const getLang = (): Lang => lang
+export function setLang(l: Lang): void {
+  lang = l
+  try { localStorage.setItem('nv-lang', l) } catch { /* ignore */ }
+  document.documentElement.lang = l
+}
+export const eur = (v: number) => new Intl.NumberFormat(t().loc, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v)
+export const num = (v: number) => new Intl.NumberFormat(t().loc, { maximumFractionDigits: 1 }).format(v)
+export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
