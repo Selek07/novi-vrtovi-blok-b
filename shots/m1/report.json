@@ -1,0 +1,94 @@
+{
+ "milestone": "m1",
+ "when": "2026-11-28T13:12:44.564Z",
+ "pages": [
+  {
+   "name": "overlay-desktop",
+   "viewport": {
+    "width": 1440,
+    "height": 860
+   },
+   "residuals": {
+    "rms": 0.5527599361421149,
+    "max": 2.6216722905250975,
+    "n": 192,
+    "over5": 0
+   },
+   "mode": "cover",
+   "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)"
+  },
+  {
+   "name": "overlay-desktop-edges",
+   "viewport": {
+    "width": 1440,
+    "height": 860
+   },
+   "residuals": {
+    "rms": 0.5527599361421149,
+    "max": 2.6216722905250975,
+    "n": 192,
+    "over5": 0
+   },
+   "mode": "cover",
+   "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)"
+  },
+  {
+   "name": "overlay-mobile",
+   "viewport": {
+    "width": 390,
+    "height": 820
+   },
+   "residuals": {
+    "rms": 0.5527599361420881,
+    "max": 2.6216722905251766,
+    "n": 192,
+    "over5": 0
+   },
+   "mode": "contain",
+   "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)"
+  },
+  {
+   "name": "overlay-native",
+   "viewport": {
+    "width": 2752,
+    "height": 1536
+   },
+   "residuals": {
+    "rms": 0.552759936142124,
+    "max": 2.6216722905250527,
+    "n": 192,
+    "over5": 0
+   },
+   "mode": "cover",
+   "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple A18 Pro, Unspecified Version)"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "overlay-desktop: max reprojection error < 5 px",
+   "ok": true,
+   "value": 2.6216722905250975
+  },
+  {
+   "name": "overlay-desktop-edges: max reprojection error < 5 px",
+   "ok": true,
+   "value": 2.6216722905250975
+  },
+  {
+   "name": "overlay-mobile: max reprojection error < 5 px",
+   "ok": true,
+   "value": 2.6216722905251766
+  },
+  {
+   "name": "overlay-native: max reprojection error < 5 px",
+   "ok": true,
+   "value": 2.6216722905250527
+  },
+  {
+   "name": "zero console errors",
+   "ok": true,
+   "value": 0
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+/* Novi vrtovi · Blok B — v2. Colours from the building: mocha, off-white, copper-orange. */
+:root {
+  color-scheme: light dark;
+  --mocha: #8d7b72;
+  --offwhite: #f3efe8;
+  --acc: #c8783e;
+  --available: #2f9e66;
+  --reserved: #e0a526;
+  --sold: #8d9095;
+  --bg: light-dark(#ebe7e1, #16191b);
+  --panel: light-dark(rgba(255, 255, 255, .9), rgba(24, 27, 29, .9));
+  --ink: light-dark(#1d1b19, #f0ede8);
+  --mute: light-dark(#625c56, #a8a29b);
+  --line: light-dark(rgba(30, 25, 20, .12), rgba(255, 255, 255, .13));
+}
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0 }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, sans-serif; overflow: hidden }
+.glass { background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line) }
+
+/* hero photo: positioned by JS from the same rect the WebGL camera uses */
+.hero { position: fixed; overflow: hidden; background: #cfd6da; z-index: 1 }
+.hero img { position: absolute; display: block; user-select: none; -webkit-user-drag: none }
+.hero .hero-blur { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.1); transform: scale(1.15); opacity: 0 }
+#gl, #marks { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none }
+#gl { z-index: 2 }
+#marks { z-index: 3 }
+
+/* M1 debug panel */
+.dbg { position: fixed; z-index: 5; right: 14px; bottom: 14px; width: min(340px, calc(100% - 28px)); padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45 }
+.dbg b { font-family: Urbanist, system-ui, sans-serif }
+.dbg .dim { color: var(--mute) }
+.dbg-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute) }
+.dbg-legend span { display: flex; align-items: center; gap: 6px }
+.dbg-legend i { width: 10px; height: 10px; border-radius: 50% }
+@media (max-width: 759px) { .dbg { left: 8px; right: 8px; bottom: 8px; width: auto } }
+body.native .dbg { display: none }
+
+/* placeholder landing until milestone 2 */
+.landing { position: fixed; left: 16px; bottom: 16px; z-index: 5; max-width: 420px; padding: 16px 18px; border-radius: 16px; font-size: 14px }
+.landing h1 { font: 700 22px/1.1 Urbanist, system-ui, sans-serif; margin: 0 0 6px }
+.landing a { color: var(--acc); font-weight: 600 }

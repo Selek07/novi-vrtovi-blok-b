@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-single/
+tools/.venv/
+tools/__pycache__/
+tools/out/cache/
+.DS_Store
+tools/out/*.png
