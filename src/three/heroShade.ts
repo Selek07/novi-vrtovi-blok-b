@@ -41,7 +41,11 @@ export class HeroShade {
     for (const lv of world.levels) {
       lv.group.traverse(o => {
         if (!(o instanceof Mesh)) return
+        // railings are see-through in the photo: they neither cast nor take shadow here (the photo already shows them)
+        if (o.userData.part === 'rail') return
+        const hedge = o.userData.part === 'hedge'
         for (const [m, order] of [[depth, 0], [this.mat, 1]] as const) {
+          if (hedge && order === 1) continue        // hedges cast shadow but their own face stays as photographed
           const me = new Mesh(o.geometry, m)
           me.matrixAutoUpdate = false
           me.matrix.copy(o.matrixWorld)

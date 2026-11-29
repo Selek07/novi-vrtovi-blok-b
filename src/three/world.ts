@@ -105,6 +105,9 @@ export class World {
         const slab = new Mesh(box(x0, x1, y0, y0 + 0.28, 0, zf), mat('slab'))
         const rail = new Mesh(box(x0, x1, y0 + 0.28, y1, zf - 0.06, zf), mat('rail'))
         const side = new Mesh(box(x0, x0 + 0.06, y0 + 0.28, y1, 0, zf), mat('rail'))
+        // sun shadows on the hero: slabs are solid, slatted railings mostly let light through (hedge planters are solid)
+        slab.userData.part = 'slab'
+        rail.userData.part = side.userData.part = b.id.includes('hedge') ? 'hedge' : 'rail'
         for (const me of [slab, rail, side]) { me.userData.level = k; g.add(me) }
       }
       this.group.add(g)

@@ -257,6 +257,21 @@ async function sun(browser, base) {
   }
 }
 
+async function balc(browser, base) {
+  // hero hover traces on the balconies, close up (desktop, 16:30 default sun)
+  const { ctx, page } = await openPage(browser, `${base}/`, DESKTOP, { dpr: 2 })
+  await idle(page)
+  await page.evaluate(() => { window.__nv.setTheme('light') })
+  for (const f of [1, 2, 3, 4]) {
+    const pt = await page.evaluate(f => window.__nv.floorPoint(f), f)
+    await page.mouse.move(pt.x, pt.y); await sleep(400)
+    for (const [name, clip] of Object.entries({ left: { x: 180, y: 250, width: 520, height: 520 }, mid: { x: 520, y: 250, width: 520, height: 520 }, right: { x: 900, y: 250, width: 520, height: 520 } }))
+      await page.screenshot({ path: join(OUT, `hover-${f}-${name}.png`), clip })
+    report.pages.push({ name: `hover-${f}` })
+  }
+  await ctx.close()
+}
+
 const server = await createServer({ root: ROOT, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' })
 await server.listen()
 const base = 'http://127.0.0.1:5199'
@@ -266,6 +281,7 @@ try {
   else if (MS === 'm2') await m2(browser, base)
   else if (MS === 'm5') await m5(browser, base)
   else if (MS === 'sun') await sun(browser, base)
+  else if (MS === 'balc') await balc(browser, base)
   else throw new Error(`unknown milestone ${MS}`)
 } finally {
   await browser.close()
