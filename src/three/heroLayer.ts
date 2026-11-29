@@ -1,12 +1,20 @@
-// Floor hover on the hero photo, rendered from the calibrated massing (not hand-traced outlines).
+// Floor hover on the hero photo, rendered from the calibrated massing (not hand-traced floor outlines).
 // An invisible depth pre-pass of the whole building makes only the visible part of a floor light up;
-// the hovered floor gets a warm fill and bright slab edges, and the canvas adds a soft CSS glow.
-import { BoxGeometry, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, Vector2, type Camera } from 'three'
+// the hovered floor gets a warm fill and bright edges, and the canvas adds a soft CSS glow.
+// Balconies are the exception: their outlines are traced by hand on the photo (src/data/balcony-traces.json)
+// and placed on each balcony's front plane, so from the photo camera they land exactly on the traced pixels.
+import {
+  BoxGeometry, BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Shape, ShapeGeometry,
+  Vector2, Vector3, type Camera,
+} from 'three'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { edgesOf, sliceGeometry, volumeGeometry, type MassingData } from './massing'
+import type { CameraData } from './photoCamera'
 import type { Balcony } from './world'
+
+export interface BalconyTraces { balconies: Record<string, number[][]> }
 
 function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): BufferGeometry {
   const g = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0)
@@ -14,22 +22,27 @@ function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: num
   return g
 }
 
-const SLAB = 0.28   // balcony slab thickness (m); the railing stands on it
+/** A traced photo outline (pixels) as a flat polygon on the plane z = zf, seen exactly there from the photo camera. */
+function traceOnPlane(px: number[][], zf: number, cam: CameraData): { fill: BufferGeometry; lines: number[] } {
+  const C = new Vector3().fromArray(cam.three.position)
+  const q = new Quaternion().fromArray(cam.three.quaternion)
+  const P = px.map(([u, v]) => {
+    const d = new Vector3((u - cam.cx) / cam.f, -(v - cam.cy) / cam.f, -1).applyQuaternion(q)   // three camera looks down −Z
+    return C.clone().addScaledVector(d, (zf - C.z) / d.z)
+  })
+  const fill = new ShapeGeometry(new Shape(P.map(p => new Vector2(p.x, p.y))))
+  fill.translate(0, 0, zf)
+  const lines: number[] = []
+  P.forEach((p, i) => { const n = P[(i + 1) % P.length]; lines.push(p.x, p.y, zf, n.x, n.y, zf) })
+  return { fill, lines }
+}
 
-/** A balcony as the photo shows it: the solid slab and the front railing. The sides are left out on purpose:
- *  most balconies here have no side railing (the white frame wall or the next bay closes them), so lit side panels
- *  and lines running back to the wall would trace things that are not in the photo. */
-function balconyParts(b: Balcony): { slab: BufferGeometry; rails: BufferGeometry[]; lines: number[] } {
-  const [x0, x1] = b.x, zf = b.z[1], [y0, y1] = b.y, yr = y0 + SLAB
-  const front = new PlaneGeometry(x1 - x0, y1 - yr); front.translate((x0 + x1) / 2, (yr + y1) / 2, zf)
-  const L = (a: number[], c: number[]) => [...a, ...c]
-  const lines = [
-    ...L([x0, y0, zf], [x1, y0, zf]),        // slab underside, front edge
-    ...L([x0, y0, zf], [x0, y1, zf]),        // front corners
-    ...L([x1, y0, zf], [x1, y1, zf]),
-    ...L([x0, y1, zf], [x1, y1, zf]),        // handrail
-  ]
-  return { slab: box(x0, x1, y0, yr, 0, zf), rails: [front], lines }
+/** Balcony outline for the hover: the hand trace if there is one, otherwise the balcony box. */
+function balconyShape(b: Balcony, traces: BalconyTraces, cam: CameraData): { fill: BufferGeometry; lines: number[] } {
+  const t = traces.balconies[b.id]
+  if (t) return traceOnPlane(t, b.z[1], cam)
+  const g = box(b.x[0], b.x[1], b.y[0], b.y[1], b.z[0], b.z[1])
+  return { fill: g, lines: Array.from(edgesOf(g).getAttribute('position').array as Float32Array) }
 }
 
 export class HeroLayer {
@@ -42,15 +55,15 @@ export class HeroLayer {
   private readonly ndc = new Vector2()
   hover = -1
 
-  constructor(m: MassingData) {
+  constructor(m: MassingData, cam: CameraData, traces: BalconyTraces) {
     const occ = new MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
     const balconies = (m as MassingData & { balconies: Balcony[] }).balconies
     for (const v of m.volumes) { const me = new Mesh(volumeGeometry(v, true), occ); me.renderOrder = 0; this.group.add(me) }
-    // only the slabs hide what is behind them: the facade stays visible through the railings, as in the photo
-    for (const b of balconies) { const me = new Mesh(balconyParts(b).slab, occ); me.renderOrder = 0; this.group.add(me) }
+    // a balcony hides what is behind it in the photo, so the floor below never lights up through it
+    const shapes = new Map(balconies.map(b => [b, balconyShape(b, traces, cam)]))
+    for (const b of balconies) { const me = new Mesh(shapes.get(b)!.fill, occ); me.renderOrder = 0; this.group.add(me) }
 
     const fillMat = new MeshBasicMaterial({ color: new Color('#ffe2b4'), transparent: true, opacity: 0.42, depthWrite: false })
-    const railMat = new MeshBasicMaterial({ color: new Color('#ffe2b4'), transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide })
     this.lineMat = new LineMaterial({ color: 0xfffaf2, linewidth: 1.6, transparent: true, opacity: 0.95, depthWrite: false })
     for (const band of m.floors) {
       const fg = new Group(); fg.visible = false; fg.renderOrder = 1
@@ -67,14 +80,10 @@ export class HeroLayer {
         pos.push(...(edgesOf(g).getAttribute('position').array as Float32Array))
       }
       for (const b of balconies.filter(b => b.level === band.level)) {
-        const bp = balconyParts(b)
-        const slab = new Mesh(bp.slab, fillMat); slab.renderOrder = 1; slab.userData.level = band.level
-        fg.add(slab); this.pickables.push(slab)
-        for (const r of bp.rails) {
-          const me = new Mesh(r, railMat); me.renderOrder = 1; me.userData.level = band.level
-          fg.add(me); this.pickables.push(me)
-        }
-        pos.push(...bp.lines)
+        const sh = shapes.get(b)!
+        const me = new Mesh(sh.fill, fillMat); me.renderOrder = 1; me.userData.level = band.level
+        fg.add(me); this.pickables.push(me)
+        pos.push(...sh.lines)
       }
       const lg = new LineSegmentsGeometry(); lg.setPositions(pos)
       const lines = new LineSegments2(lg, this.lineMat); lines.renderOrder = 2; lines.visible = false

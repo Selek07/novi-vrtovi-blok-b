@@ -11,13 +11,14 @@ import cameraData from './data/camera.json'
 import massingData from './data/massing.json'
 import apartmentsData from './data/apartments.json'
 import galleryData from './data/gallery.json'
+import balconyTraces from './data/balcony-traces.json'
 import type { Apartment, GalleryData } from './data/types'
 import { PhotoCamera, type CameraData } from './three/photoCamera'
 import { heroLayout, MOBILE_MAX, type HeroLayout } from './three/photoRect'
 import type { MassingData } from './three/massing'
 import { facadeShared } from './three/facade'
 import { World, liftOf } from './three/world'
-import { HeroLayer } from './three/heroLayer'
+import { HeroLayer, type BalconyTraces } from './three/heroLayer'
 import { FloorCut, WALL_H, textureHooks } from './three/floorCut'
 import { layoutFloor, type FloorLayout } from './three/layout'
 import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
@@ -90,7 +91,7 @@ export function runApp(root: HTMLElement): void {
   const shade = new HeroShade(world, MASS.ground_y, small)
   heroImg.after(shade.canvas)
   const heroSun = heroEl.querySelector<HTMLElement>('.hero-sun')!
-  const heroLayer = new HeroLayer(MASS)
+  const heroLayer = new HeroLayer(MASS, CAM, balconyTraces as BalconyTraces)
   scene.add(heroLayer.group)
   const hemi = new HemisphereLight(0xffffff, 0xd9d1c6, 2.1)
   scene.add(hemi)
