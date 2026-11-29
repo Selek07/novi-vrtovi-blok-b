@@ -182,3 +182,44 @@ form textarea { min-height: 84px; resize: vertical }
 body.debug-overlay #gl { pointer-events: none }
 @media (max-width: 759px) { .dbg { left: 8px; right: 8px; bottom: 8px; width: auto } }
 body.native .dbg { display: none }
+
+/* sun and shadows: time-of-day bar (floor and apartment views; the hero photo keeps its own light) */
+#sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 30%, #2a3550, #0f131c); transition: opacity .25s }
+#sunbar { position: fixed; left: max(2vw, 12px); bottom: 18px; z-index: 7; width: 272px; padding: 12px 14px 10px; border-radius: 18px; transition: opacity .4s, transform .4s }
+#sunbar.off { opacity: 0; transform: translateY(12px); pointer-events: none }
+.sb-top { display: flex; align-items: center; gap: 10px }
+.sb-clock { width: 44px; height: 44px; flex: none }
+.sb-clock .face { fill: var(--soft); stroke: var(--line); stroke-width: 1.4 }
+.sb-clock .ticks line { stroke: var(--mute); stroke-width: 1.2; stroke-linecap: round }
+.sb-clock .hh, .sb-clock .mh { stroke: var(--ink); stroke-linecap: round; transition: transform .12s }
+.sb-clock .hh { stroke-width: 2.6 } .sb-clock .mh { stroke-width: 1.6; stroke: var(--acc) }
+.sb-clock .pin { fill: var(--ink) }
+.sb-read { flex: 1; display: grid; line-height: 1.2 }
+.sb-title { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em }
+.sb-time { font: 700 24px/1.1 Urbanist, sans-serif; font-variant-numeric: tabular-nums }
+.sb-info { font-size: 12.5px; color: var(--mute) }
+.sb-play { width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--acc); color: #fff; display: grid; place-items: center; padding: 0 }
+.sb-play svg { width: 18px; height: 18px; fill: currentColor }
+.sb-arc { display: block; width: 100%; height: 56px; margin: 8px 0 -2px; overflow: visible }
+.sb-arc .night { fill: var(--soft) }
+.sb-arc .hz { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke }
+.sb-arc .curve { fill: none; stroke: color-mix(in srgb, var(--acc) 55%, transparent); stroke-width: 1.6; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke }
+.sb-arc .sundot { fill: #f6b24a; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(246, 178, 74, .9)) }
+.sb-arc .sundot.down { fill: #7d8aa8; filter: none }
+.sb-range { width: 100%; height: 28px; margin: 0; accent-color: var(--acc); cursor: pointer }
+.sb-foot { display: flex; justify-content: space-between; align-items: center }
+.sb-seasons { display: flex; gap: 6px }
+.sb-seasons button, .sb-day { min-height: 32px; padding: 0 11px; border-radius: 16px; border: 1px solid var(--line); background: none; font-size: 13px; color: var(--mute) }
+.sb-seasons button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: transparent }
+.sb-day { display: none }
+.sb-note { margin: 6px 0 0; font-size: 11.5px; color: var(--mute); line-height: 1.35 }
+@media (max-width: 759px) {
+  #sunbar { left: 8px; right: 8px; bottom: 166px; width: auto; padding: 6px 8px 6px 10px; border-radius: 16px; display: flex; align-items: center; gap: 8px }
+  #sunbar.off { transform: translateY(8px) }
+  .sb-top { display: contents }
+  .sb-clock { width: 34px; height: 34px; order: 0 }
+  .sb-read { order: 1; flex: none; width: 50px } .sb-title, .sb-info { display: none } .sb-time { font-size: 18px }
+  .sb-range { order: 2; flex: 1 } .sb-foot { order: 3 } .sb-play { order: 4; width: 40px; height: 40px }
+  .sb-arc, .sb-note, .sb-seasons { display: none }
+  .sb-day { display: block; min-height: 36px; padding: 0 9px; white-space: nowrap }
+}

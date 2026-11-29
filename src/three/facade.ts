@@ -12,6 +12,8 @@ export interface FacadeShared {
   uMix: { value: number }
   uLight: { value: Vector3 }
   uDusk: { value: number }
+  uNight: { value: number }
+  uSun: { value: number }
   uPhotoTint: { value: Vector3 }
 }
 
@@ -33,6 +35,8 @@ export function facadeShared(cam: CameraData, photoCamera: Camera): FacadeShared
     uMix: { value: 1 },
     uLight: { value: new Vector3(-0.35, 0.85, 0.55).normalize() },
     uDusk: { value: 0 },
+    uNight: { value: 0 },       // time-of-day darkness (sun slider); uDusk stays the theme so the photo tint matches the CSS hero
+    uSun: { value: 1 },         // direct sunlight strength (0 below the horizon)
     // the dusk theme multiplies the hero photo by rgb(128,140,182) in CSS; same tint here, in linear space
     uPhotoTint: { value: new Vector3((128 / 255) ** 2.2, (140 / 255) ** 2.2, (182 / 255) ** 2.2) },
   }
@@ -62,6 +66,8 @@ const frag = /* glsl */ `
   uniform float uOpacity;
   uniform float uUsePhoto;
   uniform float uDusk;
+  uniform float uNight;
+  uniform float uSun;
   uniform vec4 uFade;        // xy centre, z inner radius, w outer radius (ground falloff); w = 0 disables
   uniform float uClip;       // ground: outside the photo stays transparent while the photo is shown
   uniform vec3 uPhotoTint;
@@ -71,10 +77,11 @@ const frag = /* glsl */ `
   varying vec4 vPhoto;
   void main() {
     vec3 n = normalize(vNormal);
-    float diff = max(dot(n, uLight), 0.0);
+    float diff = max(dot(n, uLight), 0.0) * uSun;
+    float dusk = max(uDusk, uNight);
     float sky = 0.5 + 0.5 * n.y;
     vec3 base = uColor * (0.6 + 0.14 * sky + 0.34 * diff);
-    base = mix(base, base * vec3(0.32, 0.36, 0.5), uDusk);
+    base = mix(base, base * vec3(0.32, 0.36, 0.5), dusk);
     vec3 col = base;
     float inside = 0.0;
     float kPhoto = 0.0;
@@ -87,7 +94,7 @@ const frag = /* glsl */ `
       col = mix(base, photo, k);
       kPhoto = k;
     }
-    if (uWindows > 0.5 && uDusk > 0.001 && abs(n.y) < 0.3) {
+    if (uWindows > 0.5 && dusk > 0.001 && abs(n.y) < 0.3) {
       // stylised window grid on the plain facades, about 60 % lit in warm 2700 K at dusk
       vec2 tg = normalize(vec2(-n.z, n.x));
       float u = dot(vWorld.xz, tg);
@@ -99,7 +106,7 @@ const frag = /* glsl */ `
       float h = fract(sin(dot(vec3(fl, bay, floor(dot(vWorld.xz, n.xz))), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
       vec3 lit = vec3(1.0, 0.62, 0.3) * (0.75 + 0.45 * h);
       vec3 w = mix(vec3(0.03, 0.035, 0.05), lit, step(0.4, h));
-      col = mix(col, w, win * uDusk * (1.0 - kPhoto));
+      col = mix(col, w, win * dusk * (1.0 - kPhoto));
     }
     float a = uOpacity * mix(1.0, inside, uClip * uMix);
     if (uFade.w > 0.0) a *= 1.0 - smoothstep(uFade.z, uFade.w, distance(vWorld.xz, uFade.xy));

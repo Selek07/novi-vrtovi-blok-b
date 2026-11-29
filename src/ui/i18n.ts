@@ -21,6 +21,10 @@ const sl = {
   layoutNote: 'Razporeditev stanovanj v etaži je ponazoritev, dokler ne prejmemo tlorisov celotnih etaž.',
   noMatch: 'Ni stanovanj, ki ustrezajo filtru.', from: 'od', to: 'do', photoAlt: 'Večstanovanjski objekt Novi vrtovi, Maribor',
   lang: 'Jezik', sheetMore: 'Pokaži več', sheetLess: 'Pokaži manj', themeDark: 'Večerni pogled', themeLight: 'Dnevni pogled', inside: 'Notranjost', aiNote: 'AI-vizualizacija na podlagi tlorisa, oprema je simbolična.', soldPrice: 'prodano', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Povečaj tloris',
+  sunTitle: 'Sonce in sence', sunTime: 'Ura dneva', sunPlay: 'Predvajaj dan', sunPause: 'Ustavi', sunDay: 'Dan v letu',
+  seasons: ['21. 3.', '21. 6.', '21. 12.'], compass: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
+  sunAt: (a: number, d: string) => `${a}° nad obzorjem · ${d}`, sunDown: 'Sonce je pod obzorjem',
+  sunRiseSet: (r: string, s: string) => `Vzhod ${r}, zahod ${s}`, sunNote: 'ponazoritev, usmeritev stavbe je ocenjena',
 }
 export type Texts = typeof sl
 
@@ -44,6 +48,10 @@ const en: Texts = {
   layoutNote: 'Apartment placement on the floor is illustrative until whole-floor plans are provided.',
   noMatch: 'No apartments match the filter.', from: 'from', to: 'to', photoAlt: 'Novi vrtovi residential building, Maribor',
   lang: 'Language', sheetMore: 'Show more', sheetLess: 'Show less', themeDark: 'Evening view', themeLight: 'Daylight view', inside: 'Interior', aiNote: 'AI visualisation based on the floor plan; furniture is symbolic.', soldPrice: 'sold', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Enlarge floor plan',
+  sunTitle: 'Sun and shadows', sunTime: 'Time of day', sunPlay: 'Play the day', sunPause: 'Pause', sunDay: 'Day of the year',
+  seasons: ['21 Mar', '21 Jun', '21 Dec'], compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+  sunAt: (a: number, d: string) => `${a}° above horizon · ${d}`, sunDown: 'The sun is below the horizon',
+  sunRiseSet: (r: string, s: string) => `Sunrise ${r}, sunset ${s}`, sunNote: 'illustrative, building orientation estimated',
 }
 
 const T: Record<Lang, Texts> = { sl, en }

@@ -2,8 +2,8 @@
 // the calibrated 3D model → floors above lift up and fade away → camera glides over the opened floor →
 // apartment card. Back always reverses the same motion.
 import {
-  Color, DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
-  WebGLRenderer,
+  Color, DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, PlaneGeometry, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader,
+  Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import gsap from 'gsap'
@@ -21,6 +21,7 @@ import { HeroLayer } from './three/heroLayer'
 import { FloorCut, WALL_H, textureHooks } from './three/floorCut'
 import { layoutFloor, type FloorLayout } from './three/layout'
 import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
+import { SEASONS, dayLength, smooth, sunDirection, sunPosition, type SunPos } from './three/sun'
 import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
 import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type PanelActions } from './ui/panel'
 
@@ -52,6 +53,18 @@ export function runApp(root: HTMLElement): void {
     </header>
     <aside id="panel" class="glass hcard" aria-live="polite"></aside>
     <div id="hint" class="glass"></div>
+    <div id="sky" aria-hidden="true"></div>
+    <section id="sunbar" class="glass off" aria-labelledby="sb-title">
+      <div class="sb-top">
+        <svg class="sb-clock" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="face"/><g class="ticks"></g><line class="hh" x1="20" y1="20" x2="20" y2="10"/><line class="mh" x1="20" y1="20" x2="20" y2="6"/><circle cx="20" cy="20" r="1.8" class="pin"/></svg>
+        <div class="sb-read"><span class="sb-title" id="sb-title"></span><b class="sb-time"></b><span class="sb-info"></span></div>
+        <button class="sb-play" type="button"></button>
+      </div>
+      <svg class="sb-arc" viewBox="0 0 240 64" preserveAspectRatio="none" aria-hidden="true"><path class="night" d="M0 46H240V64H0z"/><path class="curve"/><line class="hz" x1="0" y1="46" x2="240" y2="46"/><circle class="sundot" r="6"/></svg>
+      <input class="sb-range" type="range" min="300" max="1290" step="5">
+      <div class="sb-foot"><div class="sb-seasons" role="group"></div><button class="sb-day" type="button"></button></div>
+      <p class="sb-note"></p>
+    </section>
     <div id="lightbox" role="dialog" aria-modal="true"><img alt=""><span class="count"></span>
       <button class="lb-nav lb-prev" aria-label="prev">‹</button><button class="lb-nav lb-next" aria-label="next">›</button><button class="x">×</button></div>`
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!
@@ -81,9 +94,16 @@ export function runApp(root: HTMLElement): void {
   sun.position.set(10, 60, 45); sun.target.position.set(32, 0, -8)
   sun.castShadow = true
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048)
-  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 30, bottom: -30, near: 1, far: 160 })
-  sun.shadow.bias = -0.0005
+  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 340 })
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03
   scene.add(sun, sun.target)
+  // shadows of the solid floors on the lawn (the photo-projected ground shader itself does not take shadows)
+  const shadowMat = new ShadowMaterial({ opacity: 0.3, transparent: true, depthWrite: false })
+  const shadowPlane = new Mesh(new PlaneGeometry(240, 240), shadowMat)
+  shadowPlane.rotation.x = -Math.PI / 2
+  shadowPlane.position.set(32, MASS.ground_y + 0.01, -8)
+  shadowPlane.receiveShadow = true
+  world.group.add(shadowPlane)
   const photoTex = new TextureLoader().load(heroSrc, () => { needs = 2 })
   photoTex.colorSpace = SRGBColorSpace
   photoTex.anisotropy = 4
@@ -133,9 +153,10 @@ export function runApp(root: HTMLElement): void {
 
   function freeRect(): FreeRect {
     const vw = innerWidth, vh = innerHeight
-    if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 }
+    if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 - (mode === 'hero' ? 0 : 120) }
     const sheetH = mode === 'hero' ? 0 : sheet === 'peek' ? 158 : vh * 0.62 + 8
-    return { x: 0, y: 64, w: vw, h: vh - sheetH - 64 }
+    const bar = mode === 'hero' || sheet === 'full' ? 0 : 60        // phone: the sun bar sits just above the peeking sheet
+    return { x: 0, y: 64, w: vw, h: vh - sheetH - bar - 64 }
   }
   function toggleSheet(): void {
     sheet = sheet === 'peek' ? 'full' : 'peek'
@@ -315,6 +336,7 @@ export function runApp(root: HTMLElement): void {
     if (mode === 'hero') return
     const f = floor, old = cut
     mode = 'hero'; apt = null; hoverA = null
+    setPlaying(false)
     labelsEl.classList.add('off')
     const T = startTl()
     T.add(camTween(rig.photoView, 1.7, 0, [0, 1, 0.25, 0.9]), 0)
@@ -395,6 +417,8 @@ export function runApp(root: HTMLElement): void {
     if (key !== lastKey) { panel.scrollTop = 0; lastKey = key }
     hint.textContent = mode === 'hero' ? L.hintH : L.hint
     lb.querySelector('.x')!.setAttribute('aria-label', L.close)
+    renderSunbar()
+    skyEl.style.opacity = String(mode === 'hero' ? 0 : shared.uNight.value * (1 - thm.d))
   }
 
   let lbList: { src: string; plan?: boolean; alt: string }[] = [], lbI = 0
@@ -416,23 +440,111 @@ export function runApp(root: HTMLElement): void {
   try { const v = localStorage.getItem('nv-theme'); if (v === 'light' || v === 'dark') theme = v } catch { /* private mode */ }
   const DAY = { hemi: new Color(0xffffff), hemiG: new Color(0xd9d1c6), hemiI: 2.1, sun: new Color(0xffffff), sunI: 1.5 }
   const DUSK = { hemi: new Color(0x9db0d6), hemiG: new Color(0x2e2a28), hemiI: 1.35, sun: new Color(0xffb47c), sunI: 0.55 }
+  const LOW = new Color(0xff9a52), NIGHT_HEMI = new Color(0x55678f)
+  const thm = { d: 0 }                                     // theme mix, tweened: 0 day, 1 dusk
   function applyTheme(animate: boolean): void {
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('nv-theme', theme) } catch { /* ignore */ }
-    const to = theme === 'dark' ? 1 : 0
-    const st = { d: shared.uDusk.value }
-    gsap.to(st, {
-      d: to, duration: animate ? D(0.7) : 0, ease: 'power1.inOut', overwrite: 'auto',
-      onUpdate: () => {
-        const d = st.d
-        shared.uDusk.value = d
-        hemi.color.copy(DAY.hemi).lerp(DUSK.hemi, d); hemi.groundColor.copy(DAY.hemiG).lerp(DUSK.hemiG, d)
-        hemi.intensity = DAY.hemiI + (DUSK.hemiI - DAY.hemiI) * d
-        sun.color.copy(DAY.sun).lerp(DUSK.sun, d); sun.intensity = DAY.sunI + (DUSK.sunI - DAY.sunI) * d
-        needs = 3
-      },
-    })
+    gsap.to(thm, { d: theme === 'dark' ? 1 : 0, duration: animate ? D(0.7) : 0, ease: 'power1.inOut', overwrite: 'auto', onUpdate: updateLighting })
   }
+
+  // ---------------------------------------------------------------- sun: time of day moves the light and the shadows
+  const sunSt = { min: 16 * 60 + 30, day: SEASONS[1] as number, playing: false }
+  let sunP: SunPos = sunPosition(sunSt.day, sunSt.min)
+  const sunDir = new Vector3(), tmpC = new Color()
+  function updateLighting(): void {
+    sunP = sunPosition(sunSt.day, sunSt.min)
+    sunDirection(sunP, sunDir)
+    const td = thm.d
+    const sunK = smooth(-1.5, 7, sunP.alt)                  // direct light fades out at the horizon
+    const night = 1 - smooth(-7, 9, sunP.alt)              // civil twilight → night
+    const dusk = Math.max(td, night)
+    shared.uDusk.value = td
+    shared.uNight.value = night
+    shared.uSun.value = sunK
+    shared.uLight.value.copy(sunDir).setY(Math.max(sunDir.y, 0.04)).normalize()
+    hemi.color.copy(DAY.hemi).lerp(DUSK.hemi, dusk).lerp(NIGHT_HEMI, night * 0.6)
+    hemi.groundColor.copy(DAY.hemiG).lerp(DUSK.hemiG, dusk)
+    hemi.intensity = DAY.hemiI + (DUSK.hemiI - DAY.hemiI) * dusk - 0.35 * night
+    tmpC.copy(DAY.sun).lerp(LOW, 1 - smooth(4, 28, sunP.alt))
+    sun.color.copy(tmpC).lerp(DUSK.sun, td)
+    sun.intensity = (DAY.sunI + (DUSK.sunI - DAY.sunI) * td) * sunK
+    sun.position.copy(sun.target.position).addScaledVector(shared.uLight.value, 160)
+    shadowMat.opacity = 0.32 * sunK * (1 - 0.4 * td)
+    skyEl.style.opacity = String(mode === 'hero' ? 0 : night * (1 - td))
+    needs = 3
+    drawSunbar()
+  }
+
+  const sunbar = $('#sunbar'), skyEl = $('#sky')
+  const sbRange = sunbar.querySelector<HTMLInputElement>('.sb-range')!, sbPlay = sunbar.querySelector<HTMLButtonElement>('.sb-play')!
+  const sbCurve = sunbar.querySelector<SVGPathElement>('.curve')!, sbDot = sunbar.querySelector<SVGCircleElement>('.sundot')!
+  sunbar.querySelector('.ticks')!.innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2, r0 = i % 3 ? 15.5 : 14
+    return `<line x1="${20 + Math.sin(a) * r0}" y1="${20 - Math.cos(a) * r0}" x2="${20 + Math.sin(a) * 17}" y2="${20 - Math.cos(a) * 17}"/>`
+  }).join('')
+  const MIN0 = 300, MIN1 = 1290
+  const arcX = (m: number) => ((m - MIN0) / (MIN1 - MIN0)) * 240
+  const arcY = (alt: number) => 46 - Math.max(-24, alt) * 0.62
+  let arcDay = -1
+  const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`
+  function drawSunbar(): void {
+    const L = t()
+    if (arcDay !== sunSt.day) {
+      arcDay = sunSt.day
+      let d = ''
+      for (let m = MIN0; m <= MIN1; m += 15) d += `${m === MIN0 ? 'M' : 'L'}${arcX(m).toFixed(1)} ${arcY(sunPosition(sunSt.day, m).alt).toFixed(1)}`
+      sbCurve.setAttribute('d', d)
+    }
+    sbDot.setAttribute('cx', arcX(sunSt.min).toFixed(1)); sbDot.setAttribute('cy', arcY(sunP.alt).toFixed(1))
+    sbDot.classList.toggle('down', sunP.alt < -0.83)
+    const h = (sunSt.min / 60) % 12, mm = sunSt.min % 60
+    sunbar.querySelector('.hh')!.setAttribute('transform', `rotate(${h * 30} 20 20)`)
+    sunbar.querySelector('.mh')!.setAttribute('transform', `rotate(${mm * 6} 20 20)`)
+    sunbar.querySelector('.sb-time')!.textContent = hhmm(sunSt.min)
+    const dir = L.compass[Math.round(sunP.az / 45) % 8]
+    sunbar.querySelector('.sb-info')!.textContent = sunP.alt < -0.83 ? L.sunDown : L.sunAt(Math.round(sunP.alt), dir)
+    if (sbRange.valueAsNumber !== sunSt.min) sbRange.value = String(sunSt.min)
+    sbRange.setAttribute('aria-valuetext', `${hhmm(sunSt.min)}, ${sunbar.querySelector('.sb-info')!.textContent}`)
+  }
+  function renderSunbar(): void {
+    const L = t(), dl = dayLength(sunSt.day)
+    sunbar.classList.toggle('off', mode === 'hero' || (phone() && sheet === 'full'))
+    sunbar.setAttribute('aria-hidden', String(mode === 'hero'))
+    sunbar.inert = mode === 'hero'
+    sunbar.querySelector('.sb-title')!.textContent = L.sunTitle
+    sbRange.setAttribute('aria-label', L.sunTime)
+    sbPlay.setAttribute('aria-label', sunSt.playing ? L.sunPause : L.sunPlay)
+    sbPlay.title = sbPlay.getAttribute('aria-label')!
+    sbPlay.innerHTML = sunSt.playing
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'
+    const sg = sunbar.querySelector('.sb-seasons')!
+    sg.setAttribute('aria-label', L.sunDay)
+    sg.innerHTML = SEASONS.map((n, i) => `<button type="button" data-n="${n}" aria-pressed="${n === sunSt.day}">${L.seasons[i]}</button>`).join('')
+    sg.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.addEventListener('click', () => setDay(+b.dataset.n!)))
+    const i = SEASONS.indexOf(sunSt.day as never)
+    const dayB = sunbar.querySelector<HTMLButtonElement>('.sb-day')!
+    dayB.textContent = L.seasons[i]; dayB.setAttribute('aria-label', `${L.sunDay}: ${L.seasons[i]}`)
+    sunbar.querySelector('.sb-note')!.textContent = `${L.sunRiseSet(hhmm(dl.rise), hhmm(dl.set))} · ${L.sunNote}`
+    drawSunbar()
+  }
+  function setMin(m: number): void { sunSt.min = Math.min(MIN1, Math.max(MIN0, m)); updateLighting() }
+  function setDay(n: number): void { sunSt.day = n; updateLighting(); renderSunbar() }
+  let playTw: gsap.core.Tween | null = null
+  function setPlaying(on: boolean): void {
+    playTw?.kill(); playTw = null
+    sunSt.playing = on
+    if (on) {
+      if (sunSt.min >= MIN1 - 5) setMin(MIN0)
+      const p = { m: sunSt.min }
+      playTw = gsap.to(p, { m: MIN1, duration: ((MIN1 - sunSt.min) / (MIN1 - MIN0)) * 16, ease: 'none', onUpdate: () => setMin(Math.round(p.m)), onComplete: () => setPlaying(false) })
+    }
+    renderSunbar()
+  }
+  sbRange.addEventListener('input', () => { if (sunSt.playing) setPlaying(false); setMin(sbRange.valueAsNumber) })
+  sbPlay.addEventListener('click', () => setPlaying(!sunSt.playing))
+  sunbar.querySelector('.sb-day')!.addEventListener('click', () => { const i = SEASONS.indexOf(sunSt.day as never); setDay(SEASONS[(i + 1) % SEASONS.length]) })
   $('#theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(true); refresh3D(true); render() })
 
   // ---------------------------------------------------------------- input
@@ -497,7 +609,7 @@ export function runApp(root: HTMLElement): void {
     },
     openFloor, toHero, selectApt: (code: string) => { const a = APTS.find(x => x.code === code); if (a) selectApt(a) },
     layouts: () => layouts.map(l => ({ level: l.level, scale: l.scale })),
-    toggleSheet, setTheme: (t: 'light' | 'dark') => { theme = t; applyTheme(false); render() },
+    toggleSheet, setSun: (m: number, n?: number) => { if (n) sunSt.day = n; setMin(m); renderSunbar() }, sun: () => ({ ...sunP, min: sunSt.min, day: sunSt.day, dir: sunDir.toArray() }), setTheme: (t: 'light' | 'dark') => { theme = t; applyTheme(false); render() },
     perf: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, dpr: renderer.getPixelRatio() }),
     benchRender: (n = 60) => {
       const gl = renderer.getContext(), px = new Uint8Array(4)
