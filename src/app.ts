@@ -46,7 +46,7 @@ export function runApp(root: HTMLElement): void {
     <div id="tip" class="glass"></div>
     <header>
       <div class="brand glass">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="12" height="20" rx="1.5" fill="#715742"/><rect x="18" y="8" width="16" height="26" rx="1.5" fill="#f7f2ec" stroke="#715742" stroke-width="1.6"/><rect x="18" y="5" width="16" height="5" rx="1" fill="#b08968"/><path d="M4 35h32" stroke="#715742" stroke-width="2" stroke-linecap="round"/></svg>
+        <img class="nm nm-light" src="brand/nm-mark.png" alt="Novogradnje Maribor" width="34" height="36"><img class="nm nm-dark" src="brand/nm-mark-dark.png" alt="" aria-hidden="true" width="34" height="36">
         <div><b>Novi vrtovi</b><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav></div>
       </div>
       <div class="hdr-right"><button class="themebtn glass" id="theme" type="button"></button>

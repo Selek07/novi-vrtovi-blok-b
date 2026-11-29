@@ -63,7 +63,9 @@ button { cursor: pointer }
 header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px max(2vw, 12px); z-index: 8; pointer-events: none }
 header > * { pointer-events: auto }
 .brand { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 10px; border-radius: 14px }
-.brand svg { width: 34px; height: 34px; flex: none }
+.brand .nm { height: 36px; width: auto; flex: none; display: block }
+.brand .nm-dark, :root[data-theme=dark] .brand .nm-light { display: none }
+:root[data-theme=dark] .brand .nm-dark { display: block }
 .brand b { display: block; font: 800 18px/1.1 var(--ft) }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 13px; color: var(--mute) }
 .crumbs button { border: 0; background: none; padding: 2px 4px; color: var(--mute); border-radius: 6px }
@@ -164,7 +166,7 @@ form textarea { min-height: 84px; resize: vertical }
 :root[data-theme=dark] .hero .hero-dusk { opacity: 1 }
 @media (max-width: 1100px) { #hint { display: none } }
 @media (max-width: 759px) {
-  header { padding: 10px } .brand { padding: 6px 10px 6px 8px; flex: 0 1 auto } .hdr-right { flex: none; gap: 6px } .lang button { min-width: 40px } .brand svg { width: 28px; height: 28px } .brand b { font-size: 16px }
+  header { padding: 10px } .brand { padding: 6px 10px 6px 8px; flex: 0 1 auto } .hdr-right { flex: none; gap: 6px } .lang button { min-width: 40px } .brand .nm { height: 30px } .brand b { font-size: 16px }
   #panel, #panel.hcard { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62%; padding: 6px 16px 14px; border-radius: 18px; transition: max-height .35s cubic-bezier(.2, .8, .2, 1), opacity .3s }
   #panel.side.peek { max-height: 150px; overflow: hidden }
   .grab { display: grid; place-items: center; width: calc(100% + 32px); height: 26px; margin: 0 -16px; border: 0; background: none; padding: 0 }
