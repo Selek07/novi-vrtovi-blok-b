@@ -12,3 +12,5 @@ shots/m3/*.png
 shots/m4/*.png
 shots/m5/*.png
 shots/m6/*.png
+tools/render_pack/results/
+tools/render_pack/rejected/

@@ -85,7 +85,7 @@ def write_render_pack(apts, layouts, full):
         im.save(PACK / 'plans' / f"{L['id']}_{a['code']}.png")
         out = 'a private garden with lawn and a paved terrace' if a['floor'] == 0 else \
               'a large roof terrace with glass railing and outdoor furniture' if a['floor'] == 5 else \
-              ('a balcony with wood-slat railing' if a['outdoor'] else 'no balcony')
+              'a balcony with wood-slat railing'
         rooms = str(a['rooms']).replace('.', ',')
         lines.append(f"\n## {L['id']}  ({', '.join(L['codes'])})\nPlan: plans/{L['id']}_{a['code']}.png  ·  {rooms}-sobno, {a['m2']} m², {out}\n\n"
                      f"```\n{PROMPT.format(rooms=rooms, m2=a['m2'], outdoor=out)}\n```")
@@ -103,19 +103,19 @@ def write_render_pack(apts, layouts, full):
 PROMPT_HEAD = """# Interior cutaway renders — Novi vrtovi Blok B (43 layouts cover all 86 apartments)
 
 How to run (Higgsfield, Nano Banana Pro, image edit, 4:3 or 16:9, 2K):
-1. Image 1 = the layout's plan from `plans/`. Image 2 = `style/style-living.webp`, image 3 = `style/style-kitchen.webp`.
+1. References: the layout's plan from `plans/` plus `style/style-living.webp` and `style/style-kitchen.webp` (any order).
 2. Paste the prompt of that layout. Generate 2 variants, keep the one whose walls match the plan best.
 3. Save the chosen image as `results/<layout id>.png` (e.g. `results/L07.png`), then run
    `tools/.venv/bin/python tools/build_plans.py` — the site picks it up for every apartment with that layout.
 Check before keeping: same rooms and walls as the plan, nothing added, no text or people in the image.
 The site labels these images as an AI visualisation with symbolic furniture."""
 
-PROMPT = ("Turn the floor plan in image 1 into a photorealistic 3D cutaway render of this exact apartment, "
+PROMPT = ("Turn the black-and-white architectural floor plan drawing into a photorealistic 3D cutaway render of this exact apartment, "
           "seen from above at about 50 degrees, like an architectural dollhouse model: the roof removed and the walls cut "
-          "at about 1.2 m so every room is visible. Keep the layout exactly as drawn in image 1 - the same walls, rooms, doors, "
+          "at about 1.2 m so every room is visible. Keep the layout exactly as drawn in the floor plan - the same walls, rooms, doors, "
           "windows, kitchen, bathroom and proportions; do not add, remove or merge rooms, do not mirror it. "
           "It is a {rooms}-room apartment of {m2} m2 with {outdoor}. "
-          "Furnish it in the style of images 2 and 3: light oak parquet, white walls, white handleless kitchen with oak accents, "
+          "Furnish it in the style of the two interior photos: light oak parquet, white walls, white handleless kitchen with oak accents, "
           "light grey fabric sofa, beige and white textiles, bathrooms with large light grey tiles and a glass shower, "
           "anthracite window frames, warm natural daylight with soft shadows. "
           "Clean light warm-grey background around the model, high-end real estate visualisation, sharp, no text, no labels, "
