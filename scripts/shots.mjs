@@ -124,15 +124,15 @@ async function m2(browser, base) {
     report.checks.push({ name: `${vpName}: floor 2 opened`, ok: st.mode === 'floor' && st.floor === 2, value: JSON.stringify(st) })
     await shot('floor-2')
     // hover + open an apartment through its 3D label
-    const lp = await page.evaluate(() => window.__nv.labelPoint('B-2N-05'))
+    const lp = await page.evaluate(() => window.__nv.labelPoint('B-2N-01'))
     if (lp) { await page.mouse.move(lp.x, lp.y); await sleep(400); if (vpName === 'desktop') await shot('floor-2-hover-apt') }
     if (lp) await page.mouse.click(lp.x, lp.y)
-    else await page.evaluate(() => { window.__nv.selectApt('B-2N-05') })
+    else await page.evaluate(() => { window.__nv.selectApt('B-2N-01') })
     await idle(page)
     const sa = await page.evaluate(() => window.__nv.state())
-    report.checks.push({ name: `${vpName}: apartment B-2N-05 opened`, ok: sa.mode === 'apt' && sa.apt === 'B-2N-05', value: JSON.stringify(sa) })
-    await shot('apt-B-2N-05')
-    if (vpName === 'mobile') { await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(200); await shot('apt-B-2N-05-card-bottom') }
+    report.checks.push({ name: `${vpName}: apartment B-2N-01 opened`, ok: sa.mode === 'apt' && sa.apt === 'B-2N-01', value: JSON.stringify(sa) })
+    await shot('apt-B-2N-01')
+    if (vpName === 'mobile') { await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(200); await shot('apt-B-2N-01-card-bottom') }
     // plan lightbox and gallery lightbox
     await page.click('#plan'); await sleep(500); await shot('apt-plan-lightbox')
     await page.keyboard.press('Escape'); await sleep(200)

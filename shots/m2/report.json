@@ -1,6 +1,6 @@
 {
- "milestone": "m2+m3",
- "when": "2026-11-28T19:29:35.437Z",
+ "milestone": "m2",
+ "when": "2026-11-29T14:22:29.425Z",
  "pages": [
   {
    "name": "hero-desktop"
@@ -42,7 +42,7 @@
    "name": "floor-2-hover-apt-desktop"
   },
   {
-   "name": "apt-B-2N-05-desktop"
+   "name": "apt-B-2N-01-desktop"
   },
   {
    "name": "apt-plan-lightbox-desktop"
@@ -93,10 +93,10 @@
    "name": "floor-2-mobile"
   },
   {
-   "name": "apt-B-2N-05-mobile"
+   "name": "apt-B-2N-01-mobile"
   },
   {
-   "name": "apt-B-2N-05-card-bottom-mobile"
+   "name": "apt-B-2N-01-card-bottom-mobile"
   },
   {
    "name": "apt-plan-lightbox-mobile"
@@ -158,9 +158,9 @@
    "value": "{\"mode\":\"floor\",\"floor\":2,\"apt\":null,\"busy\":false,\"scale\":0.915}"
   },
   {
-   "name": "desktop: apartment B-2N-05 opened",
+   "name": "desktop: apartment B-2N-01 opened",
    "ok": true,
-   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-05\",\"busy\":false,\"scale\":0.915}"
+   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-01\",\"busy\":false,\"scale\":0.915}"
   },
   {
    "name": "desktop: enquiry form shows the demo message",
@@ -188,9 +188,9 @@
    "value": "{\"mode\":\"floor\",\"floor\":2,\"apt\":null,\"busy\":false,\"scale\":0.915}"
   },
   {
-   "name": "mobile: apartment B-2N-05 opened",
+   "name": "mobile: apartment B-2N-01 opened",
    "ok": true,
-   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-05\",\"busy\":false,\"scale\":0.915}"
+   "value": "{\"mode\":\"apt\",\"floor\":2,\"apt\":\"B-2N-01\",\"busy\":false,\"scale\":0.915}"
   },
   {
    "name": "mobile: enquiry form shows the demo message",
@@ -203,7 +203,7 @@
    "value": "{\"mode\":\"hero\",\"floor\":-1,\"apt\":null,\"busy\":false,\"scale\":null}"
   },
   {
-   "name": "zero console errors (desktop + mobile)",
+   "name": "zero console errors",
    "ok": true,
    "value": 0
   }

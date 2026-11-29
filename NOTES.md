@@ -53,3 +53,14 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
 - Screenshots from M2 on are not committed (reproduce with `node scripts/shots.mjs m2`), reports are.
 - Not done yet (M4–M6): collapsible phone sheet (the lengthwise floor view is narrow on phones), dark/dusk theme,
   performance pass, single-file offline build.
+
+## Real data + interior renders (2026-11-29)
+- Owner's decisions: use the developer's public sales list for rooms, net m², status and price
+  (`tools/real_data.json`, 86 Block B entries: 3 available with prices, 83 sold); interior = one AI cutaway render per
+  unique layout (43 layouts, `group_layouts()` in build_plans.py), generated in Higgsfield (Nano Banana Pro) from the
+  layout's plan with two show-apartment photos as style references.
+- The developer's site has no per-apartment interior photos; its 5 show-apartment sets are already in 03-notranjost.
+- Render pack: `tools/render_pack/` — `plans/`, `style/`, `PROMPTS.md`, `layouts.json`; finished images go to
+  `tools/render_pack/results/<layout>.png`, then `tools/build_plans.py` copies them to `public/renders/` and the
+  apartment card shows them first (Notranjost | Tloris toggle, AI label).
+- Upper floors always show "balkon / terasa" (v1's outdoor flag missed the balconies of the 01 and 08 layouts).

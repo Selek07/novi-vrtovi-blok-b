@@ -12,6 +12,7 @@ export interface PanelState {
   floors: Apartment[][]
   filt: Filters
   hoverF: number
+  view: 'render' | 'plan'
 }
 
 export interface PanelActions {
@@ -23,6 +24,7 @@ export interface PanelActions {
   setHoverF(f: number): void
   setHoverA(a: Apartment | null): void
   filtersChanged(): void
+  setView(v: 'render' | 'plan'): void
   lightbox(images: { src: string; plan?: boolean; alt: string }[], index: number): void
 }
 
@@ -41,13 +43,16 @@ const legend = (note = false) => `<div class="legend">${STATUSES.map(k => `<span
 
 export function passes(a: Apartment, f: Filters): boolean {
   if (f.free && a.status !== 'available') return false
-  if (f.rooms && (f.rooms === 5 ? a.rooms < 5 : a.rooms !== f.rooms)) return false
-  if (a.status !== 'sold' && (a.price < f.pmin || a.price > f.pmax)) return false
+  const r = Math.floor(a.rooms)
+  if (f.rooms && (f.rooms === 5 ? r < 5 : r !== f.rooms)) return false
+  if (a.price > 0 && (a.price < f.pmin || a.price > f.pmax)) return false
   return true
 }
 
-export function priceBounds(L: Apartment[]): [number, number] {
-  const p = L.map(a => a.price)
+/** Price slider range of a floor, or null when no apartment on it has a published price. */
+export function priceBounds(L: Apartment[]): [number, number] | null {
+  const p = L.filter(a => a.price > 0).map(a => a.price)
+  if (p.length < 2) return null
   return [Math.floor(Math.min(...p) / 10000) * 10000, Math.ceil(Math.max(...p) / 10000) * 10000]
 }
 
@@ -79,7 +84,8 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
   const F = s.floors[s.floor]
   if (s.mode === 'floor') {
     const c = counts(F), vis = F.filter(a => passes(a, s.filt))
-    const [p0, p1] = priceBounds(F)
+    const pb = priceBounds(F)
+    const [p0, p1] = pb ?? [0, 1]
     const pct = (v: number) => ((v - p0) / Math.max(1, p1 - p0)) * 100
     el.innerHTML = `<button class="back" id="bk">← ${L.building}</button>
       <div class="hrow"><div><div class="kick">${L.block}</div><h2>${L.names[s.floor]}</h2></div>
@@ -88,10 +94,10 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
       <div class="flabel">${L.roomsS}</div>
       <div class="chips" id="rc">${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" aria-pressed="${s.filt.rooms === r}">${r === 0 ? L.all : r === 5 ? '5+' : r}</button>`).join('')}</div>
       <div class="chips"><button id="fr" aria-pressed="${s.filt.free}">${L.onlyFree}</button></div>
-      <div class="flabel"><span>${L.price}</span><b id="pl">${eur(s.filt.pmin)} – ${eur(s.filt.pmax)}</b></div>
+      ${pb ? `<div class="flabel"><span>${L.price}</span><b id="pl">${eur(s.filt.pmin)} – ${eur(s.filt.pmax)}</b></div>
       <div class="range"><div class="track"></div><div class="fill" id="pf" style="left:${pct(s.filt.pmin)}%;right:${100 - pct(s.filt.pmax)}%"></div>
         <input type="range" id="pmin" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmin}" aria-label="${L.price} ${L.from}">
-        <input type="range" id="pmax" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmax}" aria-label="${L.price} ${L.to}"></div>
+        <input type="range" id="pmax" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmax}" aria-label="${L.price} ${L.to}"></div>` : ''}
       <ul class="list">${F.map(a => `<li><button data-c="${esc(a.code)}" class="${passes(a, s.filt) ? '' : 'off'}"><span class="dot ${a.status}" title="${L[a.status]}"></span><span><b>${esc(a.code)}</b> · ${L.rooms(a.rooms)}</span><em>${num(a.m2)} m²</em></button></li>`).join('')}</ul>
       ${vis.length ? '' : `<p style="margin-top:10px">${L.noMatch}</p>`}${legend(true)}`
     el.querySelector('#bk')!.addEventListener('click', act.toHero)
@@ -99,8 +105,9 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     el.querySelector('#dn')!.addEventListener('click', () => act.openFloor(s.floor - 1))
     el.querySelectorAll<HTMLButtonElement>('#rc button').forEach(b => b.addEventListener('click', () => { s.filt.rooms = +b.dataset.r!; act.filtersChanged() }))
     el.querySelector('#fr')!.addEventListener('click', () => { s.filt.free = !s.filt.free; act.filtersChanged() })
-    const pmin = el.querySelector<HTMLInputElement>('#pmin')!, pmax = el.querySelector<HTMLInputElement>('#pmax')!
+    const pmin = el.querySelector<HTMLInputElement>('#pmin'), pmax = el.querySelector<HTMLInputElement>('#pmax')
     const onRange = (commit: boolean) => {
+      if (!pmin || !pmax) return
       let a = +pmin.value, b = +pmax.value
       if (a > b) { if (document.activeElement === pmin) a = b; else b = a; pmin.value = String(a); pmax.value = String(b) }
       s.filt.pmin = a; s.filt.pmax = b
@@ -110,7 +117,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
       if (commit) act.filtersChanged()
       else { el.querySelectorAll<HTMLButtonElement>('.list button').forEach(btn => { const ap = F.find(x => x.code === btn.dataset.c)!; btn.classList.toggle('off', !passes(ap, s.filt)) }) }
     }
-    for (const r of [pmin, pmax]) { r.addEventListener('input', () => onRange(false)); r.addEventListener('change', () => onRange(true)) }
+    for (const r of [pmin, pmax]) { r?.addEventListener('input', () => onRange(false)); r?.addEventListener('change', () => onRange(true)) }
     el.querySelectorAll<HTMLButtonElement>('.list button').forEach(b => {
       const a = F.find(x => x.code === b.dataset.c)!
       b.addEventListener('click', () => act.selectApt(a))
@@ -124,15 +131,15 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
   // apartment card
   const a = s.apt!
   const col = `var(--${a.status})`
-  const out = a.floor === 0 ? L.out[0] : a.floor === 5 ? L.out[2] : a.outdoor ? L.out[1] : L.out[3]
+  const out = a.floor === 0 ? L.out[0] : a.floor === 5 ? L.out[2] : L.out[1]   // every upper-floor plan has a balcony or loggia
   const imgs = galleryFor(a, gallery)
   const shown = imgs.slice(0, 4)
   el.innerHTML = `<button class="back" id="bk">← ${L.names[s.floor]}</button>
     <div class="hrow"><div><div class="kick">${L.names[s.floor]} · ${L.rooms(a.rooms)}</div><h2>${esc(a.code)}</h2></div>
     <div class="nav"><button id="pv" aria-label="${L.prev}">${chev('l')}</button><button id="nx" aria-label="${L.next}">${chev('r')}</button></div></div>
     <span class="status" style="background:${col}">${L[a.status]}</span>
-    <div class="price">${a.status === 'sold' ? '—' : eur(a.price)}</div>
-    <div class="ppm">${a.status === 'sold' ? '' : `${num(Math.round(a.price / a.m2))} ${L.ppm}`}</div>
+    <div class="price">${a.price > 0 ? eur(a.price) : '—'}</div>
+    <div class="ppm">${a.price > 0 ? `${num(Math.round(a.price / a.m2))} ${L.ppm}` : ''}</div>
     <div class="stats">
       <div><b>${num(a.m2)} m²</b><span>${L.size}</span></div>
       <div><b>${a.rooms}</b><span>${L.roomsL}</span></div>
@@ -140,8 +147,10 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
       <div><b>${L.views[a.view]}</b><span>${L.view}</span></div>
       <div style="grid-column:1/-1"><b>${out}</b><span>${L.outdoor}</span></div>
     </div>
-    <div class="flabel" style="margin-bottom:6px">${L.plan}</div>
-    <button class="plan" id="plan" aria-label="${L.enlarge}"><img src="${esc(a.plan)}" alt="${L.plan} ${esc(a.code)}"></button>
+    ${a.render ? `<div class="seg" role="tablist"><button role="tab" data-v="render" aria-selected="${s.view !== 'plan'}">${L.inside}</button><button role="tab" data-v="plan" aria-selected="${s.view === 'plan'}">${L.plan}</button></div>` : `<div class="flabel" style="margin-bottom:6px">${L.plan}</div>`}
+    ${a.render && s.view !== 'plan'
+      ? `<button class="plan render" id="plan" aria-label="${L.inside}"><img src="${esc(a.render)}" alt="${L.inside} ${esc(a.code)}"></button><div class="ainote">${L.aiNote}</div>`
+      : `<button class="plan" id="plan" aria-label="${L.enlarge}"><img src="${esc(a.plan)}" alt="${L.plan} ${esc(a.code)}"></button>`}
     ${imgs.length ? `<div class="flabel" style="margin-top:14px">${L.gallery}</div>
     <div class="gal">${shown.map((g, i) => `<button data-i="${i}" aria-label="${L.gallery} ${i + 1}"><img src="${esc(g.src)}" alt="" loading="lazy">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="more">+${imgs.length - shown.length}</span>` : ''}</button>`).join('')}</div>` : ''}
     <div class="cta">${a.status === 'sold' ? '' : `<button class="btn" id="ask">${L.ask}</button>`}<button class="btn ghost" id="bf">${L.backB}</button></div>
@@ -150,7 +159,11 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
   el.querySelector('#bf')!.addEventListener('click', act.toFloor)
   el.querySelector('#pv')!.addEventListener('click', () => act.stepApt(-1))
   el.querySelector('#nx')!.addEventListener('click', () => act.stepApt(1))
-  el.querySelector('#plan')!.addEventListener('click', () => act.lightbox([{ src: a.plan, plan: true, alt: `${L.plan} ${a.code}` }], 0))
+  const showRender = !!a.render && s.view !== 'plan'
+  el.querySelector('#plan')!.addEventListener('click', () => act.lightbox(showRender
+    ? [{ src: a.render!, alt: `${L.inside} ${a.code}` }, { src: a.plan, plan: true, alt: `${L.plan} ${a.code}` }]
+    : [{ src: a.plan, plan: true, alt: `${L.plan} ${a.code}` }], 0))
+  el.querySelectorAll<HTMLButtonElement>('.seg button').forEach(b => b.addEventListener('click', () => act.setView(b.dataset.v as 'render' | 'plan')))
   el.querySelectorAll<HTMLButtonElement>('.gal button').forEach(b => b.addEventListener('click', () => act.lightbox(imgs.map(g => ({ src: g.src, alt: L.gallery })), +b.dataset.i!)))
   const ask = el.querySelector<HTMLButtonElement>('#ask')
   ask?.addEventListener('click', () => {

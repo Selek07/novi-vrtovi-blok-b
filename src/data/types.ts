@@ -12,16 +12,18 @@ export interface Apartment {
   ch: number
   fw: number               // footprint after rotation k (m)
   fd: number
-  m2: number               // net area estimate
-  rooms: number
-  status: Status           // placeholder
-  price: number            // placeholder (EUR)
+  m2: number               // net area (developer's sales list)
+  rooms: number            // may be 1.5 / 2.5
+  status: Status           // developer's sales list
+  price: number            // EUR, 0 when not published (sold)
   view: View
   outdoor: boolean
   plan: string             // public path of the cropped plan image
   planPx: [number, number]
   gallery: string[]        // gallery type ids
   walls: [number, number, number, number][]   // x, y, w, h in metres inside the cropped plan
+  layout: string           // shared plan id (L01..L43)
+  render?: string          // AI interior cutaway of this layout, if generated
 }
 
 /** Where an apartment sits inside the calibrated massing (src/three/layout.ts). */

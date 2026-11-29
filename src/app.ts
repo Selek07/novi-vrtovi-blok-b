@@ -99,7 +99,8 @@ export function runApp(root: HTMLElement): void {
   let lay: HeroLayout
   let free: FreeRect = { x: 0, y: 0, w: 1, h: 1 }
   const filt: Filters = { rooms: 0, free: false, pmin: 0, pmax: Infinity }
-  const resetPrice = (f: number) => { const [a, b] = priceBounds(floors[f]); filt.pmin = a; filt.pmax = b }
+  const resetPrice = (f: number) => { const b = priceBounds(floors[f]); filt.pmin = b ? b[0] : 0; filt.pmax = b ? b[1] : Infinity }
+  let cardView: 'render' | 'plan' = 'render'
 
   // ---------------------------------------------------------------- layout
   const portrait = () => innerWidth / innerHeight < 0.9
@@ -337,6 +338,7 @@ export function runApp(root: HTMLElement): void {
   const actions: PanelActions = {
     openFloor, toHero, toFloor, selectApt, stepApt, setHoverF: f => setHoverF(f), setHoverA,
     filtersChanged: () => { refresh3D(); render() },
+    setView: v => { cardView = v; render() },
     lightbox: (imgs, i) => openLB(imgs, i),
   }
   function crumbs(): void {
@@ -355,7 +357,7 @@ export function runApp(root: HTMLElement): void {
     $('#lang').setAttribute('aria-label', L.lang)
     $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === getLang())))
     crumbs()
-    renderPanel(panel, { mode, floor, apt, floors, filt, hoverF }, actions, GAL)
+    renderPanel(panel, { mode, floor, apt, floors, filt, hoverF, view: cardView }, actions, GAL)
     const key = mode + floor + (apt?.code ?? '')
     if (key !== lastKey) { panel.scrollTop = 0; lastKey = key }
     hint.textContent = mode === 'hero' ? L.hintH : L.hint

@@ -35,14 +35,91 @@ GALLERY = {                                  # type id -> source folder (relativ
 FORBIDDEN = '05-dan-odprtih-vrat'
 
 
+STATUS = {'PROSTO': 'available', 'REZERVIRANO': 'reserved', 'PRODANO': 'sold'}
+REAL = TOOLS / 'real_data.json'                 # developer's public sales list (see "source" inside)
+PACK = TOOLS / 'render_pack'                    # interior render pack (plans + prompts) for Higgsfield
+RENDERS_IN = PACK / 'results'                   # drop generated images here as <layout>.png/.jpg/.webp
+RENDERS_OUT = SITE / 'public' / 'renders'
+
+
 def gallery_for(code, rooms):
     if '-5N-' in code:
         return ['penthouse']
-    if rooms <= 2:
+    if rooms < 3:
         return ['blok-b']
     if rooms == 3:
         return ['vzorcno-3', 'opremljeno-3']
     return ['vzorcno-4']
+
+
+def group_layouts(apts):
+    """Apartments whose cropped plans match (same size, same drawing) share one layout id and one render."""
+    groups = []
+    for a in apts:
+        sig = np.asarray(Image.open(PLANS_OUT / f"{a['code']}.jpg").convert('L').resize((96, 96)), float) / 255
+        for g in groups:
+            b = g['first']
+            if abs(a['cw'] - b['cw']) < 0.08 and abs(a['ch'] - b['ch']) < 0.08 and np.abs(sig - g['sig']).mean() < 0.035:
+                g['codes'].append(a['code']); break
+        else:
+            groups.append(dict(first=a, sig=sig, codes=[a['code']]))
+    out = []
+    for i, g in enumerate(groups, 1):
+        lid = f'L{i:02d}'
+        for a in apts:
+            if a['code'] in g['codes']:
+                a['layout'] = lid
+        out.append(dict(id=lid, codes=g['codes'], rep=g['first']))
+    return out
+
+
+def write_render_pack(apts, layouts, full):
+    """Plans + prompts for the interior cutaway renders; imports any finished renders into public/renders/."""
+    (PACK / 'plans').mkdir(parents=True, exist_ok=True)
+    RENDERS_IN.mkdir(parents=True, exist_ok=True)
+    RENDERS_OUT.mkdir(parents=True, exist_ok=True)
+    lines = [PROMPT_HEAD]
+    for L in layouts:
+        a = L['rep']
+        im = full[a['code']].copy(); im.thumbnail((2048, 2048), Image.LANCZOS)
+        im.save(PACK / 'plans' / f"{L['id']}_{a['code']}.png")
+        out = 'a private garden with lawn and a paved terrace' if a['floor'] == 0 else \
+              'a large roof terrace with glass railing and outdoor furniture' if a['floor'] == 5 else \
+              ('a balcony with wood-slat railing' if a['outdoor'] else 'no balcony')
+        rooms = str(a['rooms']).replace('.', ',')
+        lines.append(f"\n## {L['id']}  ({', '.join(L['codes'])})\nPlan: plans/{L['id']}_{a['code']}.png  ·  {rooms}-sobno, {a['m2']} m², {out}\n\n"
+                     f"```\n{PROMPT.format(rooms=rooms, m2=a['m2'], outdoor=out)}\n```")
+        src = next((p for p in RENDERS_IN.glob(f"{L['id']}.*") if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp')), None)
+        if src:
+            r = Image.open(src).convert('RGB'); r.thumbnail((1600, 1600), Image.LANCZOS)
+            r.save(RENDERS_OUT / f"{L['id']}.webp", quality=82, method=6)
+            for x in apts:
+                if x['layout'] == L['id']:
+                    x['render'] = f"renders/{L['id']}.webp"
+    (PACK / 'PROMPTS.md').write_text('\n'.join(lines) + '\n')
+    json.dump([dict(id=L['id'], codes=L['codes']) for L in layouts], open(PACK / 'layouts.json', 'w'), indent=1)
+
+
+PROMPT_HEAD = """# Interior cutaway renders — Novi vrtovi Blok B (43 layouts cover all 86 apartments)
+
+How to run (Higgsfield, Nano Banana Pro, image edit, 4:3 or 16:9, 2K):
+1. Image 1 = the layout's plan from `plans/`. Image 2 = `style/style-living.webp`, image 3 = `style/style-kitchen.webp`.
+2. Paste the prompt of that layout. Generate 2 variants, keep the one whose walls match the plan best.
+3. Save the chosen image as `results/<layout id>.png` (e.g. `results/L07.png`), then run
+   `tools/.venv/bin/python tools/build_plans.py` — the site picks it up for every apartment with that layout.
+Check before keeping: same rooms and walls as the plan, nothing added, no text or people in the image.
+The site labels these images as an AI visualisation with symbolic furniture."""
+
+PROMPT = ("Turn the floor plan in image 1 into a photorealistic 3D cutaway render of this exact apartment, "
+          "seen from above at about 50 degrees, like an architectural dollhouse model: the roof removed and the walls cut "
+          "at about 1.2 m so every room is visible. Keep the layout exactly as drawn in image 1 - the same walls, rooms, doors, "
+          "windows, kitchen, bathroom and proportions; do not add, remove or merge rooms, do not mirror it. "
+          "It is a {rooms}-room apartment of {m2} m2 with {outdoor}. "
+          "Furnish it in the style of images 2 and 3: light oak parquet, white walls, white handleless kitchen with oak accents, "
+          "light grey fabric sofa, beige and white textiles, bathrooms with large light grey tiles and a glass shower, "
+          "anthracite window frames, warm natural daylight with soft shadows. "
+          "Clean light warm-grey background around the model, high-end real estate visualisation, sharp, no text, no labels, "
+          "no dimensions, no logos, no people.")
 
 
 def crop_box(im):
@@ -62,8 +139,10 @@ def main():
     GAL_OUT.mkdir(parents=True, exist_ok=True)
     DATA.mkdir(parents=True, exist_ok=True)
     v1 = load_v1()
+    real_src = json.load(open(REAL))
+    real = {c: dict(status=STATUS[st], rooms=float(r), m2=m2, price=pr or 0) for c, st, r, m2, pr in real_src['apartments']}
     rows = [r for r in csv.DictReader(open(ROOT / '02-tlorisi' / 'seznam-stanovanj.csv')) if r['blok'] == 'B']
-    apts, worst = [], 0.0
+    apts, worst, full = [], 0.0, {}
     for r in rows:
         code = r['koda']
         im = Image.open(ROOT / r['datoteka']).convert('RGB')
@@ -74,18 +153,24 @@ def main():
         worst = max(worst, abs(cw - a['cw']), abs(ch - a['ch']))
         c.thumbnail((MAX, MAX), Image.LANCZOS)
         c.save(PLANS_OUT / f'{code}.jpg', quality=82, optimize=True, progressive=True)
+        R = real[code]
+        rooms = int(R['rooms']) if R['rooms'].is_integer() else R['rooms']
         apts.append(dict(
             code=code, floor=a['floor'], num=int(code.split('-')[-1]), row=a['row'], k=a['k'],
-            cw=a['cw'], ch=a['ch'], fw=a['fw'], fd=a['fd'], m2=a['m2'], rooms=a['rooms'],
-            status=a['status'], price=a['price'], view=a['view'], outdoor=a['outdoor'],
-            plan=f'plans/{code}.jpg', planPx=[c.width, c.height], gallery=gallery_for(code, a['rooms']),
+            cw=a['cw'], ch=a['ch'], fw=a['fw'], fd=a['fd'], m2=R['m2'], rooms=rooms,
+            status=R['status'], price=R['price'], view=a['view'], outdoor=a['outdoor'],
+            plan=f'plans/{code}.jpg', planPx=[c.width, c.height], gallery=gallery_for(code, R['rooms']),
             walls=a['walls'],
         ))
+        full[code] = im.crop((x0, y0, x1, y1))
     apts.sort(key=lambda a: (a['floor'], a['num']))
     assert len(apts) == 86, len(apts)
     assert worst < 0.011, f'crop differs from v1 by {worst} m'
-    json.dump(dict(source='06-spletna-stran/data.js (v1) + 02-tlorisi/blok-B', note='prices and statuses are placeholders',
-                   apartments=apts), open(DATA / 'apartments.json', 'w'), separators=(',', ':'))
+    layouts = group_layouts(apts)
+    write_render_pack(apts, layouts, full)
+    json.dump(dict(source='plans: 02-tlorisi/blok-B; geometry: v1 data.js; rooms, m2, status, price: ' + real_src['source'],
+                   captured=real_src['captured'], apartments=apts), open(DATA / 'apartments.json', 'w'), separators=(',', ':'))
+    print(f'{len(layouts)} unique layouts, {sum(1 for a in apts if a.get("render"))} apartments with an interior render')
     print(f'{len(apts)} plans -> public/plans, crop max diff vs v1 {worst:.3f} m')
 
     gal = {}

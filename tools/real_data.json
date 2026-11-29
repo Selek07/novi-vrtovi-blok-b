@@ -1,0 +1,30 @@
+{
+ "source": "https://novogradnje-maribor.si/novi-vrtovi-2/tlorisi/",
+ "captured": "2026-11-29T14:17:58Z",
+ "note": "Public sales list of the developer (Block B only). Columns: code, status, rooms, net m2, price EUR (only for available apartments).",
+ "apartments": [
+  ["B-5N-03","PROSTO","3",142.4,451478],["B-2N-01","PROSTO","3",93.2,388985],["B-1N-01","PROSTO","3",92.9,383001],
+  ["B-5N-05","PRODANO","4",179.4,null],["B-5N-04","PRODANO","4",175.1,null],["B-5N-01","PRODANO","5",223.9,null],["B-5N-02","PRODANO","4",163.4,null],
+  ["B-4N-13","PRODANO","4",193.1,null],["B-4N-10","PRODANO","3",82.8,null],["B-4N-11","PRODANO","3",83.5,null],["B-4N-12","PRODANO","2",69.2,null],
+  ["B-4N-06","PRODANO","2",51.8,null],["B-4N-09","PRODANO","3",63.0,null],["B-4N-07","PRODANO","3",78.5,null],["B-4N-08","PRODANO","3",67.9,null],
+  ["B-4N-03","PRODANO","2",49.5,null],["B-4N-04","PRODANO","2",51.1,null],["B-4N-05","PRODANO","3",91.9,null],["B-4N-01","PRODANO","3",93.3,null],
+  ["B-4N-02","PRODANO","4",99.2,null],
+  ["B-3N-13","PRODANO","2",50.6,null],["B-3N-14","PRODANO","3",105.8,null],["B-3N-15","PRODANO","3",133.0,null],["B-3N-10","PRODANO","3",78.2,null],
+  ["B-3N-11","PRODANO","2",54.0,null],["B-3N-12","PRODANO","2",67.1,null],["B-3N-06","PRODANO","2",51.1,null],["B-3N-07","PRODANO","3",78.5,null],
+  ["B-3N-08","PRODANO","3",65.0,null],["B-3N-09","PRODANO","3",62.7,null],["B-3N-03","PRODANO","2",51.0,null],["B-3N-04","PRODANO","2",50.5,null],
+  ["B-3N-05","PRODANO","3",95.3,null],["B-3N-01","PRODANO","3",93.3,null],["B-3N-02","PRODANO","4",99.7,null],
+  ["B-2N-17","PRODANO","4",88.5,null],["B-2N-14","PRODANO","2",51.9,null],["B-2N-15","PRODANO","2",57.5,null],["B-2N-16","PRODANO","4",74.8,null],
+  ["B-2N-10","PRODANO","3",81.9,null],["B-2N-11","PRODANO","2",56.4,null],["B-2N-12","PRODANO","2",67.1,null],["B-2N-13","PRODANO","2",49.5,null],
+  ["B-2N-07","PRODANO","3",78.0,null],["B-2N-08","PRODANO","3",67.5,null],["B-2N-09","PRODANO","3",63.2,null],["B-2N-03","PRODANO","2",49.5,null],
+  ["B-2N-04","PRODANO","2",51.1,null],["B-2N-05","PRODANO","3",95.5,null],["B-2N-06","PRODANO","2",52.1,null],["B-2N-02","PRODANO","4",99.1,null],
+  ["B-1N-17","PRODANO","4",88.8,null],["B-1N-16","PRODANO","4",75.2,null],["B-1N-13","PRODANO","2",50.7,null],["B-1N-14","PRODANO","2",51.1,null],
+  ["B-1N-15","PRODANO","2",57.2,null],["B-1N-10","PRODANO","3",78.2,null],["B-1N-11","PRODANO","2",54.1,null],["B-1N-12","PRODANO","2",66.8,null],
+  ["B-1N-07","PRODANO","3",78.3,null],["B-1N-08","PRODANO","3",64.6,null],["B-1N-09","PRODANO","3",63.2,null],["B-1N-04","PRODANO","2",51.0,null],
+  ["B-1N-05","PRODANO","3",95.3,null],["B-1N-03","PRODANO","2",52.1,null],["B-1N-06","PRODANO","2",51.3,null],["B-1N-02","PRODANO","4",99.5,null],
+  ["B-P-05","PRODANO","3",85.5,null],["B-P-08","PRODANO","2",67.8,null],["B-P-06","PRODANO","2",51.7,null],["B-P-07","PRODANO","3",77.6,null],
+  ["B-P-02","PRODANO","3",95.8,null],["B-P-03","PRODANO","2",51.0,null],["B-P-04","PRODANO","2",51.1,null],["B-P-01","PRODANO","3",97.9,null],
+  ["B-P-19","PRODANO","2",65.3,null],["B-P-15","PRODANO","2",51.5,null],["B-P-17","PRODANO","4",76.4,null],["B-P-18","PRODANO","4",91.4,null],
+  ["B-P-16","PRODANO","2",59.0,null],["B-P-12","PRODANO","2",51.7,null],["B-P-13","PRODANO","1.5",50.0,null],["B-P-14","PRODANO","2",50.2,null],
+  ["B-P-09","PRODANO","2.5",69.1,null],["B-P-10","PRODANO","2",42.8,null],["B-P-11","PRODANO","3",80.7,null]
+ ]
+}
