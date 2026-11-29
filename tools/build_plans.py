@@ -119,7 +119,8 @@ PROMPT = ("Turn the floor plan in image 1 into a photorealistic 3D cutaway rende
           "light grey fabric sofa, beige and white textiles, bathrooms with large light grey tiles and a glass shower, "
           "anthracite window frames, warm natural daylight with soft shadows. "
           "Clean light warm-grey background around the model, high-end real estate visualisation, sharp, no text, no labels, "
-          "no dimensions, no logos, no people.")
+          "no dimensions, no logos, no people. The small labels in the plan (such as PS, H, PS+SS or the apartment code) are "
+          "only annotations: render those spots as plain white cupboards and do not write any letters in the image.")
 
 
 def crop_box(im):
