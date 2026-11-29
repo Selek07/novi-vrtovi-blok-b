@@ -73,7 +73,7 @@ export class HeroShade {
   setSun(dir: Vector3, strength: number): void {
     this.sun.position.copy(this.sun.target.position).addScaledVector(dir, 160)
     this.uL.value.copy(dir)
-    this.mat.opacity = 0.42 * strength
+    this.mat.opacity = 0.24 * strength     // soft: open daylight, not a storm
     this.renderer.shadowMap.needsUpdate = true
     this.dirty = true
   }

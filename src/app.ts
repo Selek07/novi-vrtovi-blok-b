@@ -483,7 +483,7 @@ export function runApp(root: HTMLElement): void {
     shade.setSun(shared.uLight.value, sunK)
     // the photo itself: warm tint at low sun, blue-grey after sunset (multiplied over the photo, like the dusk theme)
     const warm = (1 - smooth(4, 28, sunP.alt)) * sunK
-    tmpC.setRGB(1, 1, 1).lerp(WARM_TINT, warm * 0.8).lerp(NIGHT_TINT, night)
+    tmpC.setRGB(1, 1, 1).lerp(WARM_TINT, warm * 0.45).lerp(NIGHT_TINT, night)
     heroSun.style.backgroundColor = `#${tmpC.getHexString()}`
     skyEl.style.opacity = String(mode === 'hero' ? 0 : night * (1 - td))
     needs = 3
