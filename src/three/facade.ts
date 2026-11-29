@@ -12,6 +12,7 @@ export interface FacadeShared {
   uMix: { value: number }
   uLight: { value: Vector3 }
   uDusk: { value: number }
+  uPhotoTint: { value: Vector3 }
 }
 
 /** Uniforms shared by every facade material (one photo, one camera, one global mix). */
@@ -32,6 +33,8 @@ export function facadeShared(cam: CameraData, photoCamera: Camera): FacadeShared
     uMix: { value: 1 },
     uLight: { value: new Vector3(-0.35, 0.85, 0.55).normalize() },
     uDusk: { value: 0 },
+    // the dusk theme multiplies the hero photo by rgb(128,140,182) in CSS; same tint here, in linear space
+    uPhotoTint: { value: new Vector3((128 / 255) ** 2.2, (140 / 255) ** 2.2, (182 / 255) ** 2.2) },
   }
 }
 
@@ -61,6 +64,8 @@ const frag = /* glsl */ `
   uniform float uDusk;
   uniform vec4 uFade;        // xy centre, z inner radius, w outer radius (ground falloff); w = 0 disables
   uniform float uClip;       // ground: outside the photo stays transparent while the photo is shown
+  uniform vec3 uPhotoTint;
+  uniform float uWindows;    // facades: lit windows at dusk
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying vec4 vPhoto;
@@ -72,12 +77,29 @@ const frag = /* glsl */ `
     base = mix(base, base * vec3(0.32, 0.36, 0.5), uDusk);
     vec3 col = base;
     float inside = 0.0;
+    float kPhoto = 0.0;
     if (uUsePhoto > 0.5 && vPhoto.w > 0.0) {
       vec2 uv = vPhoto.xy / vPhoto.w * 0.5 + 0.5;
       inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
       float facing = dot(n, normalize(uPhotoPos - vWorld));
       float k = uMix * inside * smoothstep(0.02, 0.12, facing);
-      col = mix(base, texture2D(uPhoto, uv).rgb, k);
+      vec3 photo = texture2D(uPhoto, uv).rgb * mix(vec3(1.0), uPhotoTint, uDusk);
+      col = mix(base, photo, k);
+      kPhoto = k;
+    }
+    if (uWindows > 0.5 && uDusk > 0.001 && abs(n.y) < 0.3) {
+      // stylised window grid on the plain facades, about 60 % lit in warm 2700 K at dusk
+      vec2 tg = normalize(vec2(-n.z, n.x));
+      float u = dot(vWorld.xz, tg);
+      float fl = floor((vWorld.y - 0.3) / 3.1);
+      float fy = mod(vWorld.y - 0.3, 3.1);
+      float bay = floor(u / 2.7);
+      float fx = mod(u, 2.7);
+      float win = step(0.95, fy) * step(fy, 2.55) * step(0.6, fx) * step(fx, 2.05) * step(0.6, vWorld.y);
+      float h = fract(sin(dot(vec3(fl, bay, floor(dot(vWorld.xz, n.xz))), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      vec3 lit = vec3(1.0, 0.62, 0.3) * (0.75 + 0.45 * h);
+      vec3 w = mix(vec3(0.03, 0.035, 0.05), lit, step(0.4, h));
+      col = mix(col, w, win * uDusk * (1.0 - kPhoto));
     }
     float a = uOpacity * mix(1.0, inside, uClip * uMix);
     if (uFade.w > 0.0) a *= 1.0 - smoothstep(uFade.z, uFade.w, distance(vWorld.xz, uFade.xy));
@@ -85,7 +107,7 @@ const frag = /* glsl */ `
     #include <colorspace_fragment>
   }`
 
-export function facadeMaterial(shared: FacadeShared, color: string | number, opts: { photo?: boolean; fade?: [number, number, number, number]; clip?: boolean } = {}): ShaderMaterial {
+export function facadeMaterial(shared: FacadeShared, color: string | number, opts: { photo?: boolean; fade?: [number, number, number, number]; clip?: boolean; windows?: boolean } = {}): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: {
       ...shared,
@@ -95,6 +117,7 @@ export function facadeMaterial(shared: FacadeShared, color: string | number, opt
       uFade: { value: opts.fade ?? [0, 0, 0, 0] },
       uClip: { value: opts.clip ? 1 : 0 },
       uLift: { value: 0 },
+      uWindows: { value: opts.windows ? 1 : 0 },
     },
     vertexShader: vert,
     fragmentShader: frag,

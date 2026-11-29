@@ -20,7 +20,7 @@ const sl = {
   demo: 'Demo za predstavitev. Sobnost, površine, statusi in cene: novogradnje-maribor.si (29. 11. 2026).',
   layoutNote: 'Razporeditev stanovanj v etaži je ponazoritev, dokler ne prejmemo tlorisov celotnih etaž.',
   noMatch: 'Ni stanovanj, ki ustrezajo filtru.', from: 'od', to: 'do', photoAlt: 'Večstanovanjski objekt Novi vrtovi, Maribor',
-  lang: 'Jezik', inside: 'Notranjost', aiNote: 'AI-vizualizacija na podlagi tlorisa, oprema je simbolična.', soldPrice: 'prodano', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Povečaj tloris',
+  lang: 'Jezik', sheetMore: 'Pokaži več', sheetLess: 'Pokaži manj', themeDark: 'Večerni pogled', themeLight: 'Dnevni pogled', inside: 'Notranjost', aiNote: 'AI-vizualizacija na podlagi tlorisa, oprema je simbolična.', soldPrice: 'prodano', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Povečaj tloris',
 }
 export type Texts = typeof sl
 
@@ -43,7 +43,7 @@ const en: Texts = {
   demo: 'Pitch demo. Rooms, areas, statuses and prices: novogradnje-maribor.si (29 Nov 2026).',
   layoutNote: 'Apartment placement on the floor is illustrative until whole-floor plans are provided.',
   noMatch: 'No apartments match the filter.', from: 'from', to: 'to', photoAlt: 'Novi vrtovi residential building, Maribor',
-  lang: 'Language', inside: 'Interior', aiNote: 'AI visualisation based on the floor plan; furniture is symbolic.', soldPrice: 'sold', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Enlarge floor plan',
+  lang: 'Language', sheetMore: 'Show more', sheetLess: 'Show less', themeDark: 'Evening view', themeLight: 'Daylight view', inside: 'Interior', aiNote: 'AI visualisation based on the floor plan; furniture is symbolic.', soldPrice: 'sold', galleryOf: (i: number, n: number) => `${i} / ${n}`, enlarge: 'Enlarge floor plan',
 }
 
 const T: Record<Lang, Texts> = { sl, en }

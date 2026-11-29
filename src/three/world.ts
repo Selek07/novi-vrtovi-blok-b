@@ -86,7 +86,7 @@ export class World {
       const lv: Level = { level: k, group: g, mats: [], opacity: 1 }
       const mat = (key: keyof typeof COLORS) => {
         const id = `${k}-${key}`
-        if (!mats[id]) { mats[id] = facadeMaterial(shared, COLORS[key]); lv.mats.push(mats[id]) }
+        if (!mats[id]) { mats[id] = facadeMaterial(shared, COLORS[key], { windows: key === 'mocha' || key === 'white' || key === 'copper' }); lv.mats.push(mats[id]) }
         return mats[id]
       }
       for (const v of m.volumes) {

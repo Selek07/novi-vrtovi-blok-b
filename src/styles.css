@@ -45,6 +45,7 @@ button { cursor: pointer }
 .lab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font: 600 13px Urbanist, sans-serif; border: 1px solid var(--line); background: var(--panel); color: var(--ink); transition: opacity .3s, background .2s; white-space: nowrap }
 .lab:hover, .lab.on { background: var(--acc); color: #fff; border-color: transparent }
 .lab i { width: 8px; height: 8px; border-radius: 50% }
+.lab::before { content: ""; position: absolute; inset: -9px -6px }
 .lab.dim { opacity: .3 }
 .lab.hide { opacity: 0; pointer-events: none }
 #tip { position: fixed; left: 0; top: 0; pointer-events: none; padding: 10px 14px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .15s; z-index: 6; white-space: nowrap }
@@ -147,10 +148,20 @@ form textarea { min-height: 84px; resize: vertical }
 #lightbox .lb-prev { left: 14px; top: 50% } #lightbox .lb-next { right: 14px; top: 50% }
 #lightbox .count { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px }
 #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 9px 18px; border-radius: 999px; font-size: 13px; color: var(--mute); white-space: nowrap; z-index: 6 }
+.grab { display: none }
+.themebtn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); padding: 0 }
+.themebtn svg { width: 20px; height: 20px }
+.hdr-right { display: flex; gap: 8px; align-items: flex-start }
+.hero .hero-dusk { position: absolute; inset: 0; background: rgb(128, 140, 182); mix-blend-mode: multiply; opacity: 0; transition: opacity .6s; pointer-events: none }
+:root[data-theme=dark] .hero .hero-dusk { opacity: 1 }
 @media (max-width: 1100px) { #hint { display: none } }
 @media (max-width: 759px) {
   header { padding: 10px } .brand { padding: 6px 10px 6px 8px } .brand svg { width: 28px; height: 28px } .brand b { font-size: 16px }
-  #panel, #panel.hcard { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 40%; padding: 14px 16px; border-radius: 18px }
+  #panel, #panel.hcard { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62%; padding: 6px 16px 14px; border-radius: 18px; transition: max-height .35s cubic-bezier(.2, .8, .2, 1), opacity .3s }
+  #panel.side.peek { max-height: 150px; overflow: hidden }
+  .grab { display: grid; place-items: center; width: calc(100% + 32px); height: 26px; margin: 0 -16px; border: 0; background: none; padding: 0 }
+  .grab i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); box-shadow: inset 0 0 0 1px var(--line) }
+  .back { min-height: 36px; padding: 2px 0 }
   #panel.hcard { top: calc(var(--hero-h, 300px) + 6px); max-height: none }
   .lab { height: 24px; padding: 0 8px; gap: 4px; font-size: 12px; border-radius: 12px }
   .lab i { width: 7px; height: 7px }

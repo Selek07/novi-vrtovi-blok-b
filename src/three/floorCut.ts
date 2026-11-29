@@ -13,6 +13,8 @@ export const WALL_H = 1.15
 export const STATUS_COLOR: Record<Status, number> = { available: 0x2f9e66, reserved: 0xe0a526, sold: 0x8d9095 }
 
 const loader = new TextureLoader()
+/** Called when a plan texture has loaded (the app renders on demand). */
+export const textureHooks = { loaded: () => {} }
 
 export interface CutApt {
   a: Apartment
@@ -71,7 +73,7 @@ export class FloorCut {
       g.position.set(p.x, floorY, p.z)
       g.rotation.y = -a.k * Math.PI / 2
       g.scale.set(p.s, 1, p.s)
-      const tex = loader.load(a.plan)
+      const tex = loader.load(a.plan, () => textureHooks.loaded())
       tex.colorSpace = SRGBColorSpace
       tex.anisotropy = anisotropy
       this.own.tex.push(tex)

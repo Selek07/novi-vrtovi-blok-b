@@ -64,3 +64,13 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
   `tools/render_pack/results/<layout>.png`, then `tools/build_plans.py` copies them to `public/renders/` and the
   apartment card shows them first (Notranjost | Tloris toggle, AI label).
 - Upper floors always show "balkon / terasa" (v1's outdoor flag missed the balconies of the 01 and 08 layouts).
+
+## Milestone 5 (phones, dusk, performance) — 2026-11-29
+- Phones: floor view opens with the bottom sheet collapsed to its header (the 3D floor gets ~75 % of the screen);
+  the grab handle toggles it and the camera refits; the apartment card opens the sheet fully.
+- Dusk theme (sun/moon button, remembered): the hero photo is multiplied by rgb(128,140,182) in CSS and by the same
+  tint (linear) in the projection shader, so the dissolve stays seamless; plain facades get a stylised window grid,
+  ~60 % lit warm; evening hemisphere/sun light; night-blue veil. Needs `hero-noc.png` for a real evening hero.
+- Rendering only when something changes (camera move, tween, hover, texture load). Floor view: 3.4 ms/frame at
+  1440×860 DPR 2, 0.9 ms on the 390×820 phone emulation; transitions 53–60 fps (Apple GPU, ANGLE Metal).
+- 3D labels have a 44 px hit area.

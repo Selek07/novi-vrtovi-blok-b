@@ -13,6 +13,7 @@ export interface PanelState {
   filt: Filters
   hoverF: number
   view: 'render' | 'plan'
+  sheet: 'peek' | 'full'      // phones: bottom sheet collapsed to its header, or open
 }
 
 export interface PanelActions {
@@ -25,6 +26,7 @@ export interface PanelActions {
   setHoverA(a: Apartment | null): void
   filtersChanged(): void
   setView(v: 'render' | 'plan'): void
+  toggleSheet(): void
   lightbox(images: { src: string; plan?: boolean; alt: string }[], index: number): void
 }
 
@@ -62,7 +64,8 @@ export function galleryFor(a: Apartment, g: GalleryData): GalleryImage[] {
 
 export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, gallery: GalleryData): void {
   const L = t()
-  el.className = 'glass ' + (s.mode === 'hero' ? 'hcard' : 'side')
+  el.className = 'glass ' + (s.mode === 'hero' ? 'hcard' : 'side' + (s.sheet === 'peek' ? ' peek' : ''))
+  const grab = () => `<button class="grab" id="grab" aria-expanded="${s.sheet === 'full'}" aria-label="${s.sheet === 'full' ? L.sheetLess : L.sheetMore}"><i></i></button>`
   if (s.mode === 'hero') {
     const total = s.floors.reduce((n, F) => n + F.length, 0)
     const free = s.floors.reduce((n, F) => n + counts(F).available, 0)
@@ -87,7 +90,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     const pb = priceBounds(F)
     const [p0, p1] = pb ?? [0, 1]
     const pct = (v: number) => ((v - p0) / Math.max(1, p1 - p0)) * 100
-    el.innerHTML = `<button class="back" id="bk">← ${L.building}</button>
+    el.innerHTML = `${grab()}<button class="back" id="bk">← ${L.building}</button>
       <div class="hrow"><div><div class="kick">${L.block}</div><h2>${L.names[s.floor]}</h2></div>
       <div class="nav"><button id="up" aria-label="${L.up}" ${s.floor >= s.floors.length - 1 ? 'disabled' : ''}>${chev('up')}</button><button id="dn" aria-label="${L.down}" ${s.floor <= 0 ? 'disabled' : ''}>${chev('down')}</button></div></div>
       <p>${L.availOf(c.available, F.length)}</p>${bar(c)}
@@ -100,6 +103,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
         <input type="range" id="pmax" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmax}" aria-label="${L.price} ${L.to}"></div>` : ''}
       <ul class="list">${F.map(a => `<li><button data-c="${esc(a.code)}" class="${passes(a, s.filt) ? '' : 'off'}"><span class="dot ${a.status}" title="${L[a.status]}"></span><span><b>${esc(a.code)}</b> · ${L.rooms(a.rooms)}</span><em>${num(a.m2)} m²</em></button></li>`).join('')}</ul>
       ${vis.length ? '' : `<p style="margin-top:10px">${L.noMatch}</p>`}${legend(true)}`
+    el.querySelector('#grab')!.addEventListener('click', act.toggleSheet)
     el.querySelector('#bk')!.addEventListener('click', act.toHero)
     el.querySelector('#up')!.addEventListener('click', () => act.openFloor(s.floor + 1))
     el.querySelector('#dn')!.addEventListener('click', () => act.openFloor(s.floor - 1))
@@ -134,7 +138,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
   const out = a.floor === 0 ? L.out[0] : a.floor === 5 ? L.out[2] : L.out[1]   // every upper-floor plan has a balcony or loggia
   const imgs = galleryFor(a, gallery)
   const shown = imgs.slice(0, 4)
-  el.innerHTML = `<button class="back" id="bk">← ${L.names[s.floor]}</button>
+  el.innerHTML = `${grab()}<button class="back" id="bk">← ${L.names[s.floor]}</button>
     <div class="hrow"><div><div class="kick">${L.names[s.floor]} · ${L.rooms(a.rooms)}</div><h2>${esc(a.code)}</h2></div>
     <div class="nav"><button id="pv" aria-label="${L.prev}">${chev('l')}</button><button id="nx" aria-label="${L.next}">${chev('r')}</button></div></div>
     <span class="status" style="background:${col}">${L[a.status]}</span>
@@ -155,6 +159,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     <div class="gal">${shown.map((g, i) => `<button data-i="${i}" aria-label="${L.gallery} ${i + 1}"><img src="${esc(g.src)}" alt="" loading="lazy">${i === shown.length - 1 && imgs.length > shown.length ? `<span class="more">+${imgs.length - shown.length}</span>` : ''}</button>`).join('')}</div>` : ''}
     <div class="cta">${a.status === 'sold' ? '' : `<button class="btn" id="ask">${L.ask}</button>`}<button class="btn ghost" id="bf">${L.backB}</button></div>
     <div id="formw"></div>${legend(true)}`
+  el.querySelector('#grab')!.addEventListener('click', act.toggleSheet)
   el.querySelector('#bk')!.addEventListener('click', act.toFloor)
   el.querySelector('#bf')!.addEventListener('click', act.toFloor)
   el.querySelector('#pv')!.addEventListener('click', () => act.stepApt(-1))

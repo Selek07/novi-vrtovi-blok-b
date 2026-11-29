@@ -148,6 +148,7 @@ async function m2(browser, base) {
     }
     // filters on the floor panel
     await page.keyboard.press('Escape'); await idle(page)
+    if (vpName === 'mobile') { await page.click('#grab'); await idle(page) }   // open the bottom sheet to reach the filters
     await page.click('#rc button[data-r="2"]'); await sleep(400)
     await shot('floor-2-filter-2rooms')
     await page.click('#rc button[data-r="0"]'); await sleep(200)
@@ -167,6 +168,51 @@ async function m2(browser, base) {
   }
 }
 
+// ---------------------------------------------------------------- milestone 5: phone sheet, dusk theme, performance
+async function m5(browser, base) {
+  const only = process.env.NV_ONLY || ''
+  for (const [vpName, vp, opts] of [['desktop', DESKTOP, {}], ['mobile', MOBILE, { mobile: true, dpr: 3 }]]) {
+    if (only && only !== vpName) continue
+    const { ctx, page } = await openPage(browser, `${base}/`, vp, opts)
+    const shot = async name => { await page.screenshot({ path: join(OUT, `${name}-${vpName}.png`) }); report.pages.push({ name: `${name}-${vpName}` }) }
+    await idle(page)
+    // dusk theme through the header button
+    await page.click('#theme'); await sleep(1200)
+    const th = await page.evaluate(() => document.documentElement.dataset.theme)
+    report.checks.push({ name: `${vpName}: theme button switches to dusk`, ok: th === 'dark', value: th })
+    await shot('dusk-hero')
+    const pt = await page.evaluate(() => window.__nv.floorPoint(3))
+    await page.mouse.move(pt.x, pt.y); await sleep(300); await shot('dusk-hero-hover-3')
+    // transition frames + frame rate while it runs
+    await page.evaluate(() => { window.__fr = 0; window.__frOn = true; const f = () => { if (!window.__frOn) return; window.__fr++; requestAnimationFrame(f) }; requestAnimationFrame(f) })
+    const t0 = Date.now()
+    await page.mouse.click(pt.x, pt.y)
+    await sleep(1400); await shot('dusk-transition-50')
+    await idle(page)
+    const fps = await page.evaluate(t0 => { window.__frOn = false; return window.__fr }, t0) / ((Date.now() - t0 - 250) / 1000)
+    report.checks.push({ name: `${vpName}: transition frame rate >= 50 fps`, ok: fps >= 50, value: Math.round(fps) })
+    await shot('dusk-floor-3')
+    const ms = await page.evaluate(() => window.__nv.benchRender(60))
+    const perf = await page.evaluate(() => window.__nv.perf())
+    report.checks.push({ name: `${vpName}: floor view renders in < 16.7 ms (60 fps)`, ok: ms < 16.7, value: Math.round(ms * 10) / 10 })
+    report.pages.push({ name: `perf-floor-3-${vpName}`, perf, msPerFrame: ms })
+    if (vpName === 'mobile') {
+      const peek = await page.evaluate(() => document.getElementById('panel').classList.contains('peek'))
+      report.checks.push({ name: 'mobile: floor sheet starts collapsed', ok: peek, value: peek })
+      await page.click('#grab'); await idle(page); await shot('dusk-floor-3-sheet-open')
+      await page.click('#grab'); await idle(page)
+    }
+    const lp = await page.evaluate(() => window.__nv.labelPoint('B-3N-01') || window.__nv.labelPoint('B-3N-02'))
+    if (lp) await page.mouse.click(lp.x, lp.y)
+    await idle(page); await shot('dusk-apt')
+    // back to daylight, open floor again and check the sheet in daylight on phones
+    await page.click('#theme'); await sleep(1000); await shot('day-apt')
+    await page.keyboard.press('Escape'); await idle(page); await shot('day-floor-3')
+    await page.keyboard.press('Escape'); await idle(page); await shot('day-hero-back')
+    await ctx.close()
+  }
+}
+
 const server = await createServer({ root: ROOT, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' })
 await server.listen()
 const base = 'http://127.0.0.1:5199'
@@ -174,6 +220,7 @@ const browser = await launch()
 try {
   if (MS === 'm1') await m1(browser, base)
   else if (MS === 'm2') await m2(browser, base)
+  else if (MS === 'm5') await m5(browser, base)
   else throw new Error(`unknown milestone ${MS}`)
 } finally {
   await browser.close()

@@ -1,0 +1,122 @@
+{
+ "milestone": "m5",
+ "when": "2026-11-29T15:14:23.438Z",
+ "pages": [
+  {
+   "name": "dusk-hero-desktop"
+  },
+  {
+   "name": "dusk-hero-hover-3-desktop"
+  },
+  {
+   "name": "dusk-transition-50-desktop"
+  },
+  {
+   "name": "dusk-floor-3-desktop"
+  },
+  {
+   "name": "perf-floor-3-desktop",
+   "perf": {
+    "calls": 156,
+    "triangles": 21478,
+    "textures": 19,
+    "geometries": 208,
+    "dpr": 2
+   },
+   "msPerFrame": 3.401666666691502
+  },
+  {
+   "name": "dusk-apt-desktop"
+  },
+  {
+   "name": "day-apt-desktop"
+  },
+  {
+   "name": "day-floor-3-desktop"
+  },
+  {
+   "name": "day-hero-back-desktop"
+  },
+  {
+   "name": "dusk-hero-mobile"
+  },
+  {
+   "name": "dusk-hero-hover-3-mobile"
+  },
+  {
+   "name": "dusk-transition-50-mobile"
+  },
+  {
+   "name": "dusk-floor-3-mobile"
+  },
+  {
+   "name": "perf-floor-3-mobile",
+   "perf": {
+    "calls": 156,
+    "triangles": 21478,
+    "textures": 19,
+    "geometries": 195,
+    "dpr": 1.75
+   },
+   "msPerFrame": 0.9
+  },
+  {
+   "name": "dusk-floor-3-sheet-open-mobile"
+  },
+  {
+   "name": "dusk-apt-mobile"
+  },
+  {
+   "name": "day-apt-mobile"
+  },
+  {
+   "name": "day-floor-3-mobile"
+  },
+  {
+   "name": "day-hero-back-mobile"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "desktop: theme button switches to dusk",
+   "ok": true,
+   "value": "dark"
+  },
+  {
+   "name": "desktop: transition frame rate >= 50 fps",
+   "ok": true,
+   "value": 53
+  },
+  {
+   "name": "desktop: floor view renders in < 16.7 ms (60 fps)",
+   "ok": true,
+   "value": 3.4
+  },
+  {
+   "name": "mobile: theme button switches to dusk",
+   "ok": true,
+   "value": "dark"
+  },
+  {
+   "name": "mobile: transition frame rate >= 50 fps",
+   "ok": true,
+   "value": 60
+  },
+  {
+   "name": "mobile: floor view renders in < 16.7 ms (60 fps)",
+   "ok": true,
+   "value": 0.9
+  },
+  {
+   "name": "mobile: floor sheet starts collapsed",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "zero console errors",
+   "ok": true,
+   "value": 0
+  }
+ ]
+}

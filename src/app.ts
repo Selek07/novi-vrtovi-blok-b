@@ -2,7 +2,7 @@
 // the calibrated 3D model → floors above lift up and fade away → camera glides over the opened floor →
 // apartment card. Back always reverses the same motion.
 import {
-  DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
+  Color, DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3,
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -18,7 +18,7 @@ import type { MassingData } from './three/massing'
 import { facadeShared } from './three/facade'
 import { World, liftOf } from './three/world'
 import { HeroLayer } from './three/heroLayer'
-import { FloorCut, WALL_H } from './three/floorCut'
+import { FloorCut, WALL_H, textureHooks } from './three/floorCut'
 import { layoutFloor, type FloorLayout } from './three/layout'
 import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
 import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
@@ -38,7 +38,7 @@ export function runApp(root: HTMLElement): void {
   const heroSrc = small ? 'hero/hero-1600.webp' : 'hero/hero.webp'
   root.innerHTML = `
     <div id="stagebg"></div>
-    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""></div>
+    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""><div class="hero-dusk"></div></div>
     <canvas id="gl" class="glow"></canvas>
     <div id="labels" class="off"></div>
     <div id="tip" class="glass"></div>
@@ -47,7 +47,8 @@ export function runApp(root: HTMLElement): void {
         <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="12" height="20" rx="1.5" fill="#6f5e55"/><rect x="18" y="8" width="16" height="26" rx="1.5" fill="#f3efe8" stroke="#6f5e55" stroke-width="1.6"/><rect x="18" y="5" width="16" height="5" rx="1" fill="#c8783e"/><path d="M4 35h32" stroke="#6f5e55" stroke-width="2" stroke-linecap="round"/></svg>
         <div><b>Novi vrtovi</b><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav></div>
       </div>
-      <div class="lang glass" role="group" id="lang"><button data-lang="sl">SL</button><button data-lang="en">EN</button></div>
+      <div class="hdr-right"><button class="themebtn glass" id="theme" type="button"></button>
+      <div class="lang glass" role="group" id="lang"><button data-lang="sl">SL</button><button data-lang="en">EN</button></div></div>
     </header>
     <aside id="panel" class="glass hcard" aria-live="polite"></aside>
     <div id="hint" class="glass"></div>
@@ -74,7 +75,8 @@ export function runApp(root: HTMLElement): void {
   scene.add(world.group)
   const heroLayer = new HeroLayer(MASS)
   scene.add(heroLayer.group)
-  scene.add(new HemisphereLight(0xffffff, 0xd9d1c6, 2.1))
+  const hemi = new HemisphereLight(0xffffff, 0xd9d1c6, 2.1)
+  scene.add(hemi)
   const sun = new DirectionalLight(0xffffff, 1.5)
   sun.position.set(10, 60, 45); sun.target.position.set(32, 0, -8)
   sun.castShadow = true
@@ -99,6 +101,8 @@ export function runApp(root: HTMLElement): void {
   let lay: HeroLayout
   let free: FreeRect = { x: 0, y: 0, w: 1, h: 1 }
   const filt: Filters = { rooms: 0, free: false, pmin: 0, pmax: Infinity }
+  let sheet: 'peek' | 'full' = 'peek'
+  const phone = () => innerWidth < MOBILE_MAX
   const resetPrice = (f: number) => { const b = priceBounds(floors[f]); filt.pmin = b ? b[0] : 0; filt.pmax = b ? b[1] : Infinity }
   let cardView: 'render' | 'plan' = 'render'
 
@@ -117,7 +121,7 @@ export function runApp(root: HTMLElement): void {
     camera.fov = floorFov()
     camera.setFrame(vw, vh, lay.img)
     heroLayer.setResolution(vw, vh)
-    free = vw >= MOBILE_MAX ? { x: 0, y: 76, w: vw - 420, h: vh - 76 } : { x: 0, y: 64, w: vw, h: vh * 0.6 - 64 }
+    free = freeRect()
     if (!busy) {
       if (mode === 'floor') rig.view = floorView(floor)
       else if (mode === 'apt' && apt) rig.view = aptView(apt)
@@ -127,6 +131,20 @@ export function runApp(root: HTMLElement): void {
     needs = 2
   }
 
+  function freeRect(): FreeRect {
+    const vw = innerWidth, vh = innerHeight
+    if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 }
+    const sheetH = mode === 'hero' ? 0 : sheet === 'peek' ? 158 : vh * 0.62 + 8
+    return { x: 0, y: 64, w: vw, h: vh - sheetH - 64 }
+  }
+  function toggleSheet(): void {
+    sheet = sheet === 'peek' ? 'full' : 'peek'
+    render()
+    if (!phone() || mode === 'hero') return
+    free = freeRect()
+    const T = startTl()
+    T.add(camTween(mode === 'apt' && apt ? aptView(apt) : floorView(floor), 0.55), 0)
+  }
   function corners(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number): Vector3[] {
     const p: Vector3[] = []
     for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [y0, y1]) p.push(new Vector3(x, y, z))
@@ -154,9 +172,8 @@ export function runApp(root: HTMLElement): void {
   const v3 = new Vector3()
   function frame(): void {
     requestAnimationFrame(frame)
-    const live = mode !== 'hero' || busy
-    if (controls.enabled) controls.update()
-    if (!live && needs <= 0) return
+    const moved = controls.enabled && controls.update()
+    if (!busy && !moved && needs <= 0) return
     needs--
     renderer.render(scene, camera)
     if (cut && mode !== 'hero') cut.placeLabels(camera, innerWidth, innerHeight, v3)
@@ -195,8 +212,11 @@ export function runApp(root: HTMLElement): void {
   }
   function refresh3D(now = false): void {
     if (!cut) return
+    needs = now ? 3 : 24                      // tint/veil fades run for 0.3 s
     const d = now ? 0 : 0.3
+    const veil = theme === 'dark' ? 0x161a24 : 0xffffff     // filtered-out / other apartments: white by day, night-blue at dusk
     for (const c of cut.apts) {
+      ;(c.veil.material as unknown as { color: Color }).color.setHex(veil)
       const on = passes(c.a, filt), isH = hoverA === c.a, isS = apt === c.a
       const tO = isS ? 0 : !on ? 0 : isH ? 0.36 : 0.15
       const vO = isS ? 0 : apt ? 0.55 : !on ? 0.62 : 0
@@ -262,6 +282,8 @@ export function runApp(root: HTMLElement): void {
     setHoverF(-1)
     heroLayer.setHover(-1)
     mode = 'floor'
+    sheet = 'peek'
+    free = freeRect()
     cut = buildCut(f)
     labelsEl.classList.add('off')
     const target = floorView(f)
@@ -316,6 +338,8 @@ export function runApp(root: HTMLElement): void {
   function selectApt(a: Apartment): void {
     if (a.floor !== floor) return
     apt = a; mode = 'apt'; hoverA = null
+    sheet = 'full'
+    free = freeRect()
     const T = startTl()
     T.add(camTween(aptView(a), 1.3), 0)
     refresh3D()
@@ -324,6 +348,8 @@ export function runApp(root: HTMLElement): void {
   function toFloor(): void {
     if (mode !== 'apt') return
     apt = null; mode = 'floor'
+    sheet = 'peek'
+    free = freeRect()
     const T = startTl()
     T.add(camTween(floorView(floor), 1.2), 0)
     refresh3D()
@@ -339,6 +365,7 @@ export function runApp(root: HTMLElement): void {
     openFloor, toHero, toFloor, selectApt, stepApt, setHoverF: f => setHoverF(f), setHoverA,
     filtersChanged: () => { refresh3D(); render() },
     setView: v => { cardView = v; render() },
+    toggleSheet,
     lightbox: (imgs, i) => openLB(imgs, i),
   }
   function crumbs(): void {
@@ -357,7 +384,13 @@ export function runApp(root: HTMLElement): void {
     $('#lang').setAttribute('aria-label', L.lang)
     $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === getLang())))
     crumbs()
-    renderPanel(panel, { mode, floor, apt, floors, filt, hoverF, view: cardView }, actions, GAL)
+    renderPanel(panel, { mode, floor, apt, floors, filt, hoverF, view: cardView, sheet }, actions, GAL)
+    const th = $('#theme')
+    th.innerHTML = theme === 'dark'
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+    th.setAttribute('aria-label', theme === 'dark' ? L.themeLight : L.themeDark)
+    th.setAttribute('title', theme === 'dark' ? L.themeLight : L.themeDark)
     const key = mode + floor + (apt?.code ?? '')
     if (key !== lastKey) { panel.scrollTop = 0; lastKey = key }
     hint.textContent = mode === 'hero' ? L.hintH : L.hint
@@ -377,6 +410,30 @@ export function runApp(root: HTMLElement): void {
   function closeLB(): void { lb.classList.remove('on') }
   lb.addEventListener('click', e => { const el = e.target as HTMLElement; if (el.classList.contains('lb-prev')) stepLB(-1); else if (el.classList.contains('lb-next')) stepLB(1); else if (el.tagName !== 'IMG') closeLB() })
   $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang as Lang); render() }))
+
+  // ---------------------------------------------------------------- theme (dark = the same scene at dusk)
+  let theme: 'light' | 'dark' = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  try { const v = localStorage.getItem('nv-theme'); if (v === 'light' || v === 'dark') theme = v } catch { /* private mode */ }
+  const DAY = { hemi: new Color(0xffffff), hemiG: new Color(0xd9d1c6), hemiI: 2.1, sun: new Color(0xffffff), sunI: 1.5 }
+  const DUSK = { hemi: new Color(0x9db0d6), hemiG: new Color(0x2e2a28), hemiI: 1.35, sun: new Color(0xffb47c), sunI: 0.55 }
+  function applyTheme(animate: boolean): void {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('nv-theme', theme) } catch { /* ignore */ }
+    const to = theme === 'dark' ? 1 : 0
+    const st = { d: shared.uDusk.value }
+    gsap.to(st, {
+      d: to, duration: animate ? D(0.7) : 0, ease: 'power1.inOut', overwrite: 'auto',
+      onUpdate: () => {
+        const d = st.d
+        shared.uDusk.value = d
+        hemi.color.copy(DAY.hemi).lerp(DUSK.hemi, d); hemi.groundColor.copy(DAY.hemiG).lerp(DUSK.hemiG, d)
+        hemi.intensity = DAY.hemiI + (DUSK.hemiI - DAY.hemiI) * d
+        sun.color.copy(DAY.sun).lerp(DUSK.sun, d); sun.intensity = DAY.sunI + (DUSK.sunI - DAY.sunI) * d
+        needs = 3
+      },
+    })
+  }
+  $('#theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(true); refresh3D(true); render() })
 
   // ---------------------------------------------------------------- input
   let down: { x: number; y: number } | null = null
@@ -414,6 +471,8 @@ export function runApp(root: HTMLElement): void {
   addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(layoutAll) })
 
   // ---------------------------------------------------------------- start
+  textureHooks.loaded = () => { needs = 3 }
+  applyTheme(false)
   layoutAll()
   render()
   frame()
@@ -438,6 +497,16 @@ export function runApp(root: HTMLElement): void {
     },
     openFloor, toHero, selectApt: (code: string) => { const a = APTS.find(x => x.code === code); if (a) selectApt(a) },
     layouts: () => layouts.map(l => ({ level: l.level, scale: l.scale })),
+    toggleSheet, setTheme: (t: 'light' | 'dark') => { theme = t; applyTheme(false); render() },
+    perf: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, dpr: renderer.getPixelRatio() }),
+    benchRender: (n = 60) => {
+      const gl = renderer.getContext(), px = new Uint8Array(4)
+      renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      const t0 = performance.now()
+      for (let i = 0; i < n; i++) renderer.render(scene, camera)
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      return (performance.now() - t0) / n
+    },
   }
   window.__nv = hooks
   void Mesh
