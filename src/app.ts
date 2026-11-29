@@ -46,7 +46,7 @@ export function runApp(root: HTMLElement): void {
     <div id="tip" class="glass"></div>
     <header>
       <div class="brand glass">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="12" height="20" rx="1.5" fill="#6f5e55"/><rect x="18" y="8" width="16" height="26" rx="1.5" fill="#f3efe8" stroke="#6f5e55" stroke-width="1.6"/><rect x="18" y="5" width="16" height="5" rx="1" fill="#c8783e"/><path d="M4 35h32" stroke="#6f5e55" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="12" height="20" rx="1.5" fill="#715742"/><rect x="18" y="8" width="16" height="26" rx="1.5" fill="#f7f2ec" stroke="#715742" stroke-width="1.6"/><rect x="18" y="5" width="16" height="5" rx="1" fill="#b08968"/><path d="M4 35h32" stroke="#715742" stroke-width="2" stroke-linecap="round"/></svg>
         <div><b>Novi vrtovi</b><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav></div>
       </div>
       <div class="hdr-right"><button class="themebtn glass" id="theme" type="button"></button>
@@ -240,7 +240,7 @@ export function runApp(root: HTMLElement): void {
     if (!cut) return
     needs = now ? 3 : 24                      // tint/veil fades run for 0.3 s
     const d = now ? 0 : 0.3
-    const veil = theme === 'dark' ? 0x161a24 : 0xffffff     // filtered-out / other apartments: white by day, night-blue at dusk
+    const veil = theme === 'dark' ? 0x1b1510 : 0xfaf7f2     // filtered-out / other apartments: white by day, night-blue at dusk
     for (const c of cut.apts) {
       ;(c.veil.material as unknown as { color: Color }).color.setHex(veil)
       const on = passes(c.a, filt), isH = hoverA === c.a, isS = apt === c.a

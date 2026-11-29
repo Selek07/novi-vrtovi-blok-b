@@ -1,29 +1,36 @@
 /* Novi vrtovi · Blok B — v2
    VOICE: a calm, confident sales suite for a real Maribor building
    IDEA: the photo is the model — it dissolves into the calibrated 3D building, the floors above lift away
-   COLOUR and TYPE: the building's own mocha, off-white and copper-orange; status green/amber/grey; Urbanist + Figtree */
+   COLOUR and TYPE: the developer's own brand (novogradnje-maribor.si): bronze, espresso, cream; status green/amber/grey; Inter 800 titles + Open Sans */
 :root {
   color-scheme: light dark;
-  --mocha: #8d7b72;
-  --offwhite: #f3efe8;
-  --acc: #c8783e;
+  /* palette taken from novogradnje-maribor.si: bronze primary, espresso darks, warm creams */
+  --bronze: #98735b;
+  --bronze-dark: #715742;
+  --bronze-light: #b08968;
+  --espresso: #241d18;
+  --cream: #f7f2ec;
+  --gold: #e9cf8f;
+  --acc: var(--bronze);
   --acc-ink: #fff;
+  --acc-text: light-dark(#7d5e49, #c9a37f);
   --available: #2f9e66;
   --reserved: #e0a526;
   --sold: #8d9095;
-  --bg: light-dark(#ebe7e1, #16191b);
-  --panel: light-dark(rgba(255, 255, 255, .9), rgba(24, 27, 29, .9));
-  --ink: light-dark(#1d1b19, #f0ede8);
-  --mute: light-dark(#625c56, #a8a29b);
-  --line: light-dark(rgba(30, 25, 20, .12), rgba(255, 255, 255, .13));
-  --soft: light-dark(rgba(30, 25, 20, .05), rgba(255, 255, 255, .06));
-  --stage: radial-gradient(120% 90% at 50% 38%, light-dark(#f6f3ee, #22272a), var(--bg));
+  --bg: light-dark(#f3ede4, #1b1510);
+  --panel: light-dark(rgba(250, 247, 242, .93), rgba(34, 26, 19, .9));
+  --ink: light-dark(#241d18, #f7f2ec);
+  --mute: light-dark(#6e625a, rgba(247, 242, 236, .7));
+  --line: light-dark(rgba(36, 29, 24, .12), rgba(196, 160, 124, .24));
+  --soft: light-dark(rgba(36, 29, 24, .05), rgba(255, 240, 224, .06));
+  --stage: radial-gradient(120% 90% at 50% 38%, light-dark(#faf7f2, #2a231d), var(--bg));
+  --ft: Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 :root[data-theme=light] { color-scheme: light }
 :root[data-theme=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100%; margin: 0 }
-body { background: var(--bg); color: var(--ink); font: 16px/1.5 Figtree, system-ui, sans-serif; overflow: hidden }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 "Open Sans", system-ui, sans-serif; overflow: hidden }
 button, input, textarea { font: inherit; color: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
@@ -36,20 +43,20 @@ button { cursor: pointer }
 .hero .hero-blur { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.1); transform: scale(1.15); opacity: 0 }
 .hero::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgba(10, 12, 14, .14), transparent); pointer-events: none }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; touch-action: none }
-#gl.glow { filter: drop-shadow(0 0 10px rgba(255, 196, 130, .85)) drop-shadow(0 0 24px rgba(255, 170, 90, .45)) }
+#gl.glow { filter: drop-shadow(0 0 10px rgba(233, 207, 143, .9)) drop-shadow(0 0 24px rgba(176, 137, 104, .5)) }
 #gl.hand { cursor: pointer }
 #marks { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 3; pointer-events: none }
 #labels { position: fixed; inset: 0; z-index: 4; pointer-events: none; transition: opacity .45s }
 #labels.off { opacity: 0 }
 #labels.off .lab { pointer-events: none }
-.lab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font: 600 13px Urbanist, sans-serif; border: 1px solid var(--line); background: var(--panel); color: var(--ink); transition: opacity .3s, background .2s; white-space: nowrap }
+.lab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; font: 600 13px var(--ft); border: 1px solid var(--line); background: var(--panel); color: var(--ink); transition: opacity .3s, background .2s; white-space: nowrap }
 .lab:hover, .lab.on { background: var(--acc); color: #fff; border-color: transparent }
 .lab i { width: 8px; height: 8px; border-radius: 50% }
 .lab::before { content: ""; position: absolute; inset: -9px -6px }
 .lab.dim { opacity: .3 }
 .lab.hide { opacity: 0; pointer-events: none }
 #tip { position: fixed; left: 0; top: 0; pointer-events: none; padding: 10px 14px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .15s; z-index: 6; white-space: nowrap }
-#tip b { display: block; font: 600 16px Urbanist, sans-serif }
+#tip b { display: block; font: 600 16px var(--ft) }
 #tip span { color: var(--mute) }
 
 /* chrome */
@@ -57,10 +64,10 @@ header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items:
 header > * { pointer-events: auto }
 .brand { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 10px; border-radius: 14px }
 .brand svg { width: 34px; height: 34px; flex: none }
-.brand b { display: block; font: 700 18px/1.1 Urbanist, sans-serif }
+.brand b { display: block; font: 800 18px/1.1 var(--ft) }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 13px; color: var(--mute) }
 .crumbs button { border: 0; background: none; padding: 2px 4px; color: var(--mute); border-radius: 6px }
-.crumbs button:hover { color: var(--acc) }
+.crumbs button:hover { color: var(--acc-text) }
 .crumbs .cur { color: var(--ink); font-weight: 600 }
 .lang { display: flex; padding: 4px; border-radius: 12px }
 .lang button { border: 0; background: none; min-width: 44px; height: 36px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--mute) }
@@ -69,14 +76,14 @@ header > * { pointer-events: auto }
 #panel { position: fixed; z-index: 7; top: 84px; right: max(2vw, 12px); width: 370px; max-height: calc(100% - 104px); overflow: auto; border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .35); transition: opacity .3s }
 #panel.hcard { top: auto; bottom: max(2vw, 14px); width: 400px; padding: 18px 18px 14px }
 #panel.swap { opacity: 0 }
-#panel h2 { font: 700 28px/1.06 Urbanist, sans-serif; margin: 0 0 6px; text-wrap: balance }
+#panel h2 { font: 800 28px/1.06 var(--ft); margin: 0 0 6px; text-wrap: balance }
 #panel.hcard h2 { font-size: 24px }
 #panel p { margin: 0 0 14px; color: var(--mute); font-size: 15px }
 #panel.hcard p { font-size: 14px; margin-bottom: 12px }
-.kick { font: 600 13px Urbanist, sans-serif; color: var(--acc); letter-spacing: .02em }
+.kick { font: 800 11.5px var(--ft); color: var(--acc-text); letter-spacing: .09em; text-transform: uppercase }
 .fgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px }
 .fgrid button { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: 8px 2px 7px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); transition: background .2s }
-.fgrid button b { font: 700 19px/1 Urbanist, sans-serif }
+.fgrid button b { font: 800 19px/1 var(--ft) }
 .fgrid button small { font-size: 11px; color: var(--mute); white-space: nowrap }
 .fgrid button i { display: block; width: 70%; height: 4px; border-radius: 2px; margin-top: 3px }
 .fgrid button:hover, .fgrid button.on { background: var(--acc); border-color: transparent; color: #fff }
@@ -89,7 +96,7 @@ header > * { pointer-events: auto }
 .legend span { display: flex; align-items: center; gap: 6px }
 .legend i, .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none }
 .demo { margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: var(--mute) }
-.back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; min-height: 44px; color: var(--acc); font-weight: 600; font-size: 15px }
+.back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; min-height: 44px; color: var(--acc-text); font-weight: 600; font-size: 15px }
 .hrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 2px 0 14px }
 .nav { display: flex; gap: 6px }
 .nav button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); display: grid; place-items: center }
@@ -108,16 +115,16 @@ header > * { pointer-events: auto }
 .range .fill { position: absolute; top: 16px; height: 4px; border-radius: 2px; background: var(--acc) }
 .list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px }
 .list button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; background: var(--soft); text-align: left; font-size: 15px }
-.list button:hover, .list button.on { border-color: var(--acc) }
+.list button:hover, .list button.on { border-color: var(--acc-text) }
 .list button.off { opacity: .38 }
-.list b { font-family: Urbanist, sans-serif; font-weight: 700 }
+.list b { font-family: var(--ft); font-weight: 800 }
 .list em { font-style: normal; color: var(--mute); font-size: 14px; white-space: nowrap }
 .status { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #fff }
-.price { font: 700 34px/1.1 Urbanist, sans-serif; margin: 12px 0 2px; white-space: nowrap }
+.price { font: 800 34px/1.1 var(--ft); margin: 12px 0 2px; white-space: nowrap }
 .ppm { color: var(--mute); font-size: 14px }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 }
 .stats div { background: var(--soft); border-radius: 12px; padding: 10px 12px }
-.stats b { display: block; font: 700 19px/1.2 Urbanist, sans-serif }
+.stats b { display: block; font: 800 19px/1.2 var(--ft) }
 .stats span { font-size: 13px; color: var(--mute) }
 .plan { display: block; width: 100%; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 8px; cursor: zoom-in }
 .plan img { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain }
@@ -131,9 +138,10 @@ header > * { pointer-events: auto }
 .gal button { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--soft); cursor: zoom-in }
 .gal img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s }
 .gal button:hover img { transform: scale(1.06) }
-.gal .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 18, 16, .55); color: #fff; font: 700 16px Urbanist, sans-serif }
+.gal .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(36, 29, 24, .6); color: #fff; font: 800 16px var(--ft) }
 .cta { display: flex; gap: 8px; margin-top: 14px }
-.btn { flex: 1; min-height: 48px; border-radius: 14px; border: 0; background: var(--acc); color: #fff; font-weight: 600; font-size: 15px }
+.btn { flex: 1; min-height: 48px; border-radius: 999px; border: 0; background: var(--bronze-light); color: #fff; font: 800 13px var(--ft); letter-spacing: .04em; text-transform: uppercase }
+.btn:hover { background: var(--bronze) }
 .btn.ghost { flex: none; padding: 0 16px; background: var(--soft); color: var(--ink); border: 1px solid var(--line) }
 form { display: grid; gap: 8px; margin-top: 14px }
 form input, form textarea { width: 100%; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft) }
@@ -156,7 +164,7 @@ form textarea { min-height: 84px; resize: vertical }
 :root[data-theme=dark] .hero .hero-dusk { opacity: 1 }
 @media (max-width: 1100px) { #hint { display: none } }
 @media (max-width: 759px) {
-  header { padding: 10px } .brand { padding: 6px 10px 6px 8px } .brand svg { width: 28px; height: 28px } .brand b { font-size: 16px }
+  header { padding: 10px } .brand { padding: 6px 10px 6px 8px; flex: 0 1 auto } .hdr-right { flex: none; gap: 6px } .lang button { min-width: 40px } .brand svg { width: 28px; height: 28px } .brand b { font-size: 16px }
   #panel, #panel.hcard { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 62%; padding: 6px 16px 14px; border-radius: 18px; transition: max-height .35s cubic-bezier(.2, .8, .2, 1), opacity .3s }
   #panel.side.peek { max-height: 150px; overflow: hidden }
   .grab { display: grid; place-items: center; width: calc(100% + 32px); height: 26px; margin: 0 -16px; border: 0; background: none; padding: 0 }
@@ -174,7 +182,7 @@ form textarea { min-height: 84px; resize: vertical }
 
 /* M1 debug overlay page (?debug=overlay) */
 .dbg { position: fixed; z-index: 5; right: 14px; bottom: 14px; width: min(340px, calc(100% - 28px)); padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 1.45 }
-.dbg b { font-family: Urbanist, system-ui, sans-serif }
+.dbg b { font-family: var(--ft) }
 .dbg .dim { color: var(--mute) }
 .dbg-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--mute) }
 .dbg-legend span { display: flex; align-items: center; gap: 6px }
@@ -186,7 +194,7 @@ body.native .dbg { display: none }
 /* sun and shadows: time-of-day bar on the hero; shadows are drawn from the calibrated model over the photo */
 .hero .hero-shade { position: absolute; pointer-events: none }
 .hero .hero-sun { position: absolute; inset: 0; background: #fff; mix-blend-mode: multiply; pointer-events: none }
-#sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 30%, #2a3550, #0f131c); transition: opacity .25s }
+#sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 30%, #2f2a35, #120e0b); transition: opacity .25s }
 #sunbar { position: fixed; left: max(2vw, 12px); bottom: 18px; z-index: 7; width: 272px; padding: 12px 14px 10px; border-radius: 18px; transition: opacity .4s, transform .4s }
 #sunbar.off { opacity: 0; transform: translateY(12px); pointer-events: none }
 .sb-top { display: flex; align-items: center; gap: 10px }
@@ -197,8 +205,8 @@ body.native .dbg { display: none }
 .sb-clock .hh { stroke-width: 2.6 } .sb-clock .mh { stroke-width: 1.6; stroke: var(--acc) }
 .sb-clock .pin { fill: var(--ink) }
 .sb-read { flex: 1; display: grid; line-height: 1.2 }
-.sb-title { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em }
-.sb-time { font: 700 24px/1.1 Urbanist, sans-serif; font-variant-numeric: tabular-nums }
+.sb-title { font: 800 11px var(--ft); color: var(--acc-text); text-transform: uppercase; letter-spacing: .09em }
+.sb-time { font: 800 24px/1.1 var(--ft); font-variant-numeric: tabular-nums }
 .sb-info { font-size: 12.5px; color: var(--mute) }
 .sb-play { width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: var(--acc); color: #fff; display: grid; place-items: center; padding: 0 }
 .sb-play svg { width: 18px; height: 18px; fill: currentColor }
@@ -208,7 +216,7 @@ body.native .dbg { display: none }
 .sb-arc .curve { fill: none; stroke: color-mix(in srgb, var(--acc) 55%, transparent); stroke-width: 1.6; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke }
 .sb-arc .sundot { fill: #f6b24a; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(246, 178, 74, .9)) }
 .sb-arc .sundot.down { fill: #7d8aa8; filter: none }
-.sb-range { width: 100%; height: 28px; margin: 0; accent-color: var(--acc); cursor: pointer }
+.sb-range { width: 100%; height: 28px; margin: 0; accent-color: var(--acc-text); cursor: pointer }
 .sb-foot { display: flex; justify-content: space-between; align-items: center }
 .sb-seasons { display: flex; gap: 6px }
 .sb-seasons button, .sb-day { min-height: 32px; padding: 0 11px; border-radius: 16px; border: 1px solid var(--line); background: none; font-size: 13px; color: var(--mute) }
