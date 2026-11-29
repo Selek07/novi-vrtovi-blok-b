@@ -24,7 +24,7 @@ const sl = {
   sunTitle: 'Sonce in sence', sunTime: 'Ura dneva', sunPlay: 'Predvajaj dan', sunPause: 'Ustavi', sunDay: 'Dan v letu',
   seasons: ['21. 3.', '21. 6.', '21. 12.'], compass: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
   sunAt: (a: number, d: string) => `${a}° nad obzorjem · ${d}`, sunDown: 'Sonce je pod obzorjem',
-  sunRiseSet: (r: string, s: string) => `Vzhod ${r}, zahod ${s}`, sunNote: 'ponazoritev, usmeritev stavbe je ocenjena',
+  sunRiseSet: (r: string, s: string) => `Vzhod ${r}, zahod ${s}`, sunNote: 'ponazoritev senc, usmeritev stavbe po zemljevidu',
 }
 export type Texts = typeof sl
 
@@ -51,7 +51,7 @@ const en: Texts = {
   sunTitle: 'Sun and shadows', sunTime: 'Time of day', sunPlay: 'Play the day', sunPause: 'Pause', sunDay: 'Day of the year',
   seasons: ['21 Mar', '21 Jun', '21 Dec'], compass: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   sunAt: (a: number, d: string) => `${a}° above horizon · ${d}`, sunDown: 'The sun is below the horizon',
-  sunRiseSet: (r: string, s: string) => `Sunrise ${r}, sunset ${s}`, sunNote: 'illustrative, building orientation estimated',
+  sunRiseSet: (r: string, s: string) => `Sunrise ${r}, sunset ${s}`, sunNote: 'illustrative shadows, building orientation from the map',
 }
 
 const T: Record<Lang, Texts> = { sl, en }

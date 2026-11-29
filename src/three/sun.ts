@@ -1,11 +1,12 @@
 // Sun position for Maribor (NOAA-style approximation, about ±1° — plenty for a shadow study).
 // World frame: X along the front facade, Y up, Z out of the front facade towards the photo camera.
-// The compass bearing of the front facade is not known from any plan: FACADE_AZ is an estimate
-// (front facing south-south-west, towards the park). The UI says the shadows are illustrative.
+// FACADE_AZ comes from two points the owner picked on Google Maps at the ends of the front facade
+// (46.547700, 15.624222 → 46.548348, 15.624536; 76 m, bearing 18.5°), so the front faces 108.5° (ESE).
+// The first point is taken as the left end seen from the photo; if that is reversed, use 288.5.
 import { Vector3 } from 'three'
 
-export const LAT = 46.55, LON = 15.65
-export const FACADE_AZ = 205                       // degrees from north, clockwise: where +Z points
+export const LAT = 46.548, LON = 15.6244
+export const FACADE_AZ = 108.5                     // degrees from north, clockwise: where +Z points
 const R = Math.PI / 180
 
 /** Days of the year offered as presets: equinox, summer and winter solstice. */
