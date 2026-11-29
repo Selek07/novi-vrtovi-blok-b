@@ -218,44 +218,41 @@ async function sun(browser, base) {
   for (const [vpName, vp, opts] of [['desktop', DESKTOP, {}], ['mobile', MOBILE, { mobile: true, dpr: 3 }]]) {
     if (only && only !== vpName) continue
     const { ctx, page } = await openPage(browser, `${base}/`, vp, opts)
-    await page.evaluate(() => { try { localStorage.setItem('nv-theme', 'light') } catch {} })
-    await page.reload(); await idle(page)
+    await idle(page)
+    await page.evaluate(() => { window.__nv.setTheme('light') })
     const shot = async name => { await page.screenshot({ path: join(OUT, `${name}-${vpName}.png`) }); report.pages.push({ name: `${name}-${vpName}` }) }
-    const hidden = await page.evaluate(() => document.getElementById('sunbar').classList.contains('off'))
-    report.checks.push({ name: `${vpName}: sun bar hidden on the hero`, ok: hidden, value: hidden })
-    await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
     const shown = await page.evaluate(() => !document.getElementById('sunbar').classList.contains('off'))
-    report.checks.push({ name: `${vpName}: sun bar shown in the floor view`, ok: shown, value: shown })
-    // known value: Maribor, 21 June 13:00 CEST, the sun is about 66-67 degrees high, close to south
+    report.checks.push({ name: `${vpName}: sun bar shown on the hero`, ok: shown, value: shown })
     await page.evaluate(() => { window.__nv.setSun(13 * 60, 172) })
     const noon = await page.evaluate(() => window.__nv.sun())
     report.checks.push({ name: `${vpName}: 21 Jun 13:00 sun altitude ~66 deg`, ok: Math.abs(noon.alt - 66.5) < 1.5 && Math.abs(noon.az - 180) < 12, value: `${noon.alt.toFixed(1)} / ${noon.az.toFixed(0)}` })
-    for (const [m, day, name] of [[8 * 60, 172, 'jun-0800'], [13 * 60, 172, 'jun-1300'], [19 * 60 + 30, 172, 'jun-1930'], [21 * 60 + 15, 172, 'jun-2115'], [12 * 60, 355, 'dec-1200']]) {
-      await page.evaluate(([m, d]) => { window.__nv.setSun(m, d) }, [m, day]); await sleep(350); await shot(`sun-${name}`)
+    for (const [m, day, name] of [[7 * 60, 172, 'jun-0700'], [10 * 60, 172, 'jun-1000'], [13 * 60, 172, 'jun-1300'], [16 * 60 + 30, 172, 'jun-1630'], [19 * 60 + 45, 172, 'jun-1945'], [21 * 60 + 15, 172, 'jun-2115'], [12 * 60, 355, 'dec-1200']]) {
+      await page.evaluate(([m, d]) => { window.__nv.setSun(m, d) }, [m, day]); await sleep(350); await shot(`hero-${name}`)
     }
-    // drag the real slider: shadows move, clock text follows
     await page.evaluate(() => { window.__nv.setSun(16 * 60 + 30, 172) })
     const r = await page.locator('#sunbar .sb-range').boundingBox()
     const before = await page.evaluate(() => window.__nv.sun().dir)
     await page.mouse.click(r.x + r.width * 0.25, r.y + r.height / 2); await sleep(300)
     const after = await page.evaluate(() => ({ dir: window.__nv.sun().dir, txt: document.querySelector('#sunbar .sb-time').textContent }))
-    const moved = Math.hypot(after.dir[0] - before[0], after.dir[2] - before[2]) > 0.2
-    report.checks.push({ name: `${vpName}: slider moves the sun`, ok: moved, value: after.txt })
-    await shot('sun-slider-drag')
-    // play animates the clock
+    report.checks.push({ name: `${vpName}: slider moves the sun`, ok: Math.hypot(after.dir[0] - before[0], after.dir[2] - before[2]) > 0.2, value: after.txt })
     await page.click('#sunbar .sb-play'); await sleep(1500)
     const t1 = await page.evaluate(() => document.querySelector('#sunbar .sb-time').textContent)
     await page.click('#sunbar .sb-play')
     report.checks.push({ name: `${vpName}: play advances the clock`, ok: t1 !== after.txt, value: `${after.txt} -> ${t1}` })
-    const lp = await page.evaluate(() => window.__nv.labelPoint('B-1N-03') || window.__nv.labelPoint('B-1N-02'))
-    if (lp) await page.mouse.click(lp.x, lp.y)
-    await idle(page); await page.evaluate(() => { window.__nv.setSun(18 * 60, 172) }); await sleep(300); await shot('sun-apt-1800')
-    await page.click('#theme'); await sleep(1000); await shot('sun-apt-dusk-theme')
-    await page.click('#theme'); await sleep(800)
-    await page.keyboard.press('Escape'); await idle(page); await page.keyboard.press('Escape'); await idle(page)
-    const off = await page.evaluate(() => document.getElementById('sunbar').classList.contains('off'))
-    report.checks.push({ name: `${vpName}: sun bar hides again on the hero`, ok: off, value: off })
-    await shot('sun-hero-back')
+    // hover still lights the floor with the shadows on
+    await page.evaluate(() => { window.__nv.setSun(9 * 60, 172) })
+    const pt = await page.evaluate(() => window.__nv.floorPoint(2))
+    if (vpName === 'desktop') { await page.mouse.move(pt.x, pt.y); await sleep(300); await shot('hero-0900-hover-2') }
+    await page.mouse.click(pt.x, pt.y); await sleep(500); await shot('transition'); await idle(page)
+    const hidden = await page.evaluate(() => document.getElementById('sunbar').classList.contains('off'))
+    report.checks.push({ name: `${vpName}: sun bar hidden in the floor view`, ok: hidden, value: hidden })
+    await shot('floor-2')
+    await page.keyboard.press('Escape'); await idle(page)
+    if (vpName === 'mobile') await page.evaluate(() => { window.__nv.toHero() })
+    await idle(page); await sleep(300)
+    const back = await page.evaluate(() => !document.getElementById('sunbar').classList.contains('off'))
+    report.checks.push({ name: `${vpName}: sun bar back on the hero`, ok: back, value: back })
+    await shot('hero-back')
     await ctx.close()
   }
 }

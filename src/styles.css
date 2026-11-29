@@ -162,7 +162,7 @@ form textarea { min-height: 84px; resize: vertical }
   .grab { display: grid; place-items: center; width: calc(100% + 32px); height: 26px; margin: 0 -16px; border: 0; background: none; padding: 0 }
   .grab i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); box-shadow: inset 0 0 0 1px var(--line) }
   .back { min-height: 36px; padding: 2px 0 }
-  #panel.hcard { top: calc(var(--hero-h, 300px) + 6px); max-height: none }
+  #panel.hcard { top: calc(var(--hero-h, 300px) + 66px); max-height: none }
   .lab { height: 24px; padding: 0 8px; gap: 4px; font-size: 12px; border-radius: 12px }
   .lab i { width: 7px; height: 7px }
   #panel h2 { font-size: 23px } .price { font-size: 28px }
@@ -183,7 +183,9 @@ body.debug-overlay #gl { pointer-events: none }
 @media (max-width: 759px) { .dbg { left: 8px; right: 8px; bottom: 8px; width: auto } }
 body.native .dbg { display: none }
 
-/* sun and shadows: time-of-day bar (floor and apartment views; the hero photo keeps its own light) */
+/* sun and shadows: time-of-day bar on the hero; shadows are drawn from the calibrated model over the photo */
+.hero .hero-shade { position: absolute; pointer-events: none }
+.hero .hero-sun { position: absolute; inset: 0; background: #fff; mix-blend-mode: multiply; pointer-events: none }
 #sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 30%, #2a3550, #0f131c); transition: opacity .25s }
 #sunbar { position: fixed; left: max(2vw, 12px); bottom: 18px; z-index: 7; width: 272px; padding: 12px 14px 10px; border-radius: 18px; transition: opacity .4s, transform .4s }
 #sunbar.off { opacity: 0; transform: translateY(12px); pointer-events: none }
@@ -214,7 +216,7 @@ body.native .dbg { display: none }
 .sb-day { display: none }
 .sb-note { margin: 6px 0 0; font-size: 11.5px; color: var(--mute); line-height: 1.35 }
 @media (max-width: 759px) {
-  #sunbar { left: 8px; right: 8px; bottom: 166px; width: auto; padding: 6px 8px 6px 10px; border-radius: 16px; display: flex; align-items: center; gap: 8px }
+  #sunbar { left: 8px; right: 8px; top: calc(var(--hero-h, 300px) + 6px); bottom: auto; width: auto; padding: 6px 8px 6px 10px; border-radius: 16px; display: flex; align-items: center; gap: 8px }
   #sunbar.off { transform: translateY(8px) }
   .sb-top { display: contents }
   .sb-clock { width: 34px; height: 34px; order: 0 }

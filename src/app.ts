@@ -21,6 +21,7 @@ import { HeroLayer } from './three/heroLayer'
 import { FloorCut, WALL_H, textureHooks } from './three/floorCut'
 import { layoutFloor, type FloorLayout } from './three/layout'
 import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
+import { HeroShade } from './three/heroShade'
 import { SEASONS, dayLength, smooth, sunDirection, sunPosition, type SunPos } from './three/sun'
 import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
 import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type PanelActions } from './ui/panel'
@@ -39,7 +40,7 @@ export function runApp(root: HTMLElement): void {
   const heroSrc = small ? 'hero/hero-1600.webp' : 'hero/hero.webp'
   root.innerHTML = `
     <div id="stagebg"></div>
-    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""><div class="hero-dusk"></div></div>
+    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""><div class="hero-sun"></div><div class="hero-dusk"></div></div>
     <canvas id="gl" class="glow"></canvas>
     <div id="labels" class="off"></div>
     <div id="tip" class="glass"></div>
@@ -86,6 +87,9 @@ export function runApp(root: HTMLElement): void {
   const world = new World(MASS, shared)
   world.group.visible = false
   scene.add(world.group)
+  const shade = new HeroShade(world, MASS.ground_y, small)
+  heroImg.after(shade.canvas)
+  const heroSun = heroEl.querySelector<HTMLElement>('.hero-sun')!
   const heroLayer = new HeroLayer(MASS)
   scene.add(heroLayer.group)
   const hemi = new HemisphereLight(0xffffff, 0xd9d1c6, 2.1)
@@ -141,6 +145,7 @@ export function runApp(root: HTMLElement): void {
     camera.fov = floorFov()
     camera.setFrame(vw, vh, lay.img)
     heroLayer.setResolution(vw, vh)
+    shade.setSize(vw, vh, renderer.getPixelRatio(), lay.area.x, lay.area.y, lay.img)
     free = freeRect()
     if (!busy) {
       if (mode === 'floor') rig.view = floorView(floor)
@@ -153,10 +158,9 @@ export function runApp(root: HTMLElement): void {
 
   function freeRect(): FreeRect {
     const vw = innerWidth, vh = innerHeight
-    if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 - (mode === 'hero' ? 0 : 120) }
+    if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 }
     const sheetH = mode === 'hero' ? 0 : sheet === 'peek' ? 158 : vh * 0.62 + 8
-    const bar = mode === 'hero' || sheet === 'full' ? 0 : 60        // phone: the sun bar sits just above the peeking sheet
-    return { x: 0, y: 64, w: vw, h: vh - sheetH - bar - 64 }
+    return { x: 0, y: 64, w: vw, h: vh - sheetH - 64 }
   }
   function toggleSheet(): void {
     sheet = sheet === 'peek' ? 'full' : 'peek'
@@ -194,6 +198,7 @@ export function runApp(root: HTMLElement): void {
   function frame(): void {
     requestAnimationFrame(frame)
     const moved = controls.enabled && controls.update()
+    if (mode === 'hero' && !busy && shade.dirty) shade.render(camera)
     if (!busy && !moved && needs <= 0) return
     needs--
     renderer.render(scene, camera)
@@ -300,6 +305,7 @@ export function runApp(root: HTMLElement): void {
     const prev = cut
     resetPrice(f); if (fromHero) { filt.rooms = 0; filt.free = false }
     floor = f; apt = null; hoverA = null
+    if (fromHero) setPlaying(false)
     setHoverF(-1)
     heroLayer.setHover(-1)
     mode = 'floor'
@@ -317,6 +323,7 @@ export function runApp(root: HTMLElement): void {
       world.group.visible = true
       heroLayer.group.visible = false
       T.to(heroEl, { opacity: 0, duration: D(0.75), ease: 'power1.inOut' }, D(0.05))
+      T.to(shade.canvas, { opacity: 0, duration: D(0.4), ease: 'power1.out' }, 0)   // the shadows stay put; gone before the camera moves
       for (let k = 5; k > f; k--) T.add(levelTo(k, liftOf(k, f), 0, 1.25, 0), D(0.35 + (k - f - 1) * 0.07))
       T.add(levelTo(f, 0, 0, 0.6, 0), D(0.6))
       T.add(cut.fade(1, D(0.7)), D(0.65))
@@ -336,7 +343,6 @@ export function runApp(root: HTMLElement): void {
     if (mode === 'hero') return
     const f = floor, old = cut
     mode = 'hero'; apt = null; hoverA = null
-    setPlaying(false)
     labelsEl.classList.add('off')
     const T = startTl()
     T.add(camTween(rig.photoView, 1.7, 0, [0, 1, 0.25, 0.9]), 0)
@@ -350,6 +356,8 @@ export function runApp(root: HTMLElement): void {
       heroLayer.group.visible = true
       canvas.classList.add('glow')
       floor = -1
+      shade.dirty = true
+      gsap.to(shade.canvas, { opacity: 1, duration: D(0.4), delay: 0.05 })
       rig.view = cloneView(rig.photoView); rig.setCorr(rig.corrFor(rig.photoView)); rig.apply()
       needs = 2
       render()
@@ -440,6 +448,7 @@ export function runApp(root: HTMLElement): void {
   try { const v = localStorage.getItem('nv-theme'); if (v === 'light' || v === 'dark') theme = v } catch { /* private mode */ }
   const DAY = { hemi: new Color(0xffffff), hemiG: new Color(0xd9d1c6), hemiI: 2.1, sun: new Color(0xffffff), sunI: 1.5 }
   const DUSK = { hemi: new Color(0x9db0d6), hemiG: new Color(0x2e2a28), hemiI: 1.35, sun: new Color(0xffb47c), sunI: 0.55 }
+  const WARM_TINT = new Color(0xffc596), NIGHT_TINT = new Color(0x5f6c96)
   const LOW = new Color(0xff9a52), NIGHT_HEMI = new Color(0x55678f)
   const thm = { d: 0 }                                     // theme mix, tweened: 0 day, 1 dusk
   function applyTheme(animate: boolean): void {
@@ -471,6 +480,11 @@ export function runApp(root: HTMLElement): void {
     sun.intensity = (DAY.sunI + (DUSK.sunI - DAY.sunI) * td) * sunK
     sun.position.copy(sun.target.position).addScaledVector(shared.uLight.value, 160)
     shadowMat.opacity = 0.32 * sunK * (1 - 0.4 * td)
+    shade.setSun(shared.uLight.value, sunK)
+    // the photo itself: warm tint at low sun, blue-grey after sunset (multiplied over the photo, like the dusk theme)
+    const warm = (1 - smooth(4, 28, sunP.alt)) * sunK
+    tmpC.setRGB(1, 1, 1).lerp(WARM_TINT, warm * 0.8).lerp(NIGHT_TINT, night)
+    heroSun.style.backgroundColor = `#${tmpC.getHexString()}`
     skyEl.style.opacity = String(mode === 'hero' ? 0 : night * (1 - td))
     needs = 3
     drawSunbar()
@@ -509,9 +523,9 @@ export function runApp(root: HTMLElement): void {
   }
   function renderSunbar(): void {
     const L = t(), dl = dayLength(sunSt.day)
-    sunbar.classList.toggle('off', mode === 'hero' || (phone() && sheet === 'full'))
-    sunbar.setAttribute('aria-hidden', String(mode === 'hero'))
-    sunbar.inert = mode === 'hero'
+    sunbar.classList.toggle('off', mode !== 'hero')
+    sunbar.setAttribute('aria-hidden', String(mode !== 'hero'))
+    sunbar.inert = mode !== 'hero'
     sunbar.querySelector('.sb-title')!.textContent = L.sunTitle
     sbRange.setAttribute('aria-label', L.sunTime)
     sbPlay.setAttribute('aria-label', sunSt.playing ? L.sunPause : L.sunPlay)
