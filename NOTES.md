@@ -74,3 +74,15 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
 - Rendering only when something changes (camera move, tween, hover, texture load). Floor view: 3.4 ms/frame at
   1440×860 DPR 2, 0.9 ms on the 390×820 phone emulation; transitions 53–60 fps (Apple GPU, ANGLE Metal).
 - 3D labels have a 44 px hit area.
+
+## Milestone 6 (single-file offline build) — 2026-11-30
+- `npm run build` → `dist/` (normal, needs a server) and `dist-single/index.html` (one ~25 MB file: JS, CSS and every
+  image from `public/` inlined as data URIs). Opens by double-click from file://, no server; only Google Fonts need
+  internet (falls back to system fonts offline).
+- How: `vite --mode single` uses vite-plugin-singlefile, `publicDir: false`, and aliases `src/assets.ts` (identity)
+  to `src/assets.single.ts` (eager `import.meta.glob(..., '?inline')` of public images). Every runtime image path goes
+  through `asset()`; the favicon is inlined in `transformIndexHtml`.
+- Check: `node scripts/single-check.mjs` (Chromium, file://): hero, floor, all 86 cards, plan/render/gallery images,
+  lightboxes, dark, desktop + phone, zero console errors, zero requests besides Google Fonts. All pass.
+  The WebKit run renders fine but Playwright's WebKit mouse events land at wrong coordinates on this Mac, so it is not a
+  reliable check yet; Safari not verified by hand.

@@ -10,6 +10,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import cameraData from '../data/camera.json'
 import massingData from '../data/massing.json'
+import { asset } from '../assets'
 import { PhotoCamera, type CameraData } from '../three/photoCamera'
 import { heroLayout } from '../three/photoRect'
 import { edgesOf, sliceGeometry, volumeGeometry, type MassingData } from '../three/massing'
@@ -29,8 +30,8 @@ export function runOverlay(root: HTMLElement): void {
   document.body.classList.add('debug-overlay')
   root.innerHTML = `
     <div id="hero" class="hero">
-      <img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true">
-      <img class="hero-main" src="hero/hero.webp" alt="Novi vrtovi, Maribor">
+      <img class="hero-blur" src="${asset('hero/hero-blur.webp')}" alt="" aria-hidden="true">
+      <img class="hero-main" src="${asset('hero/hero.webp')}" alt="Novi vrtovi, Maribor">
     </div>
     <canvas id="gl"></canvas>
     <canvas id="marks"></canvas>

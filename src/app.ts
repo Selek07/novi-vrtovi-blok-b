@@ -11,6 +11,7 @@ import cameraData from './data/camera.json'
 import massingData from './data/massing.json'
 import apartmentsData from './data/apartments.json'
 import galleryData from './data/gallery.json'
+import { asset } from './assets'
 import balconyTraces from './data/balcony-traces.json'
 import type { Apartment, GalleryData } from './data/types'
 import { PhotoCamera, type CameraData } from './three/photoCamera'
@@ -30,7 +31,9 @@ import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type
 const CAM = cameraData as unknown as CameraData
 const MASS = massingData as unknown as MassingData
 const APTS = (apartmentsData as unknown as { apartments: Apartment[] }).apartments
-const GAL = galleryData as unknown as GalleryData
+  .map(a => ({ ...a, plan: asset(a.plan), render: a.render ? asset(a.render) : a.render }))
+const GAL_RAW = galleryData as unknown as GalleryData
+const GAL: GalleryData = { ...GAL_RAW, types: Object.fromEntries(Object.entries(GAL_RAW.types).map(([k, list]) => [k, list.map(g => ({ ...g, src: asset(g.src) }))])) }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const D = (s: number) => (reduce ? 0 : s)
 
@@ -38,16 +41,16 @@ declare global { interface Window { __nv?: Record<string, unknown> } }
 
 export function runApp(root: HTMLElement): void {
   const small = innerWidth < MOBILE_MAX
-  const heroSrc = small ? 'hero/hero-1600.webp' : 'hero/hero.webp'
+  const heroSrc = asset(small ? 'hero/hero-1600.webp' : 'hero/hero.webp')
   root.innerHTML = `
     <div id="stagebg"></div>
-    <div id="hero" class="hero"><img class="hero-blur" src="hero/hero-blur.webp" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""><div class="hero-sun"></div><div class="hero-dusk"></div></div>
+    <div id="hero" class="hero"><img class="hero-blur" src="${asset('hero/hero-blur.webp')}" alt="" aria-hidden="true"><img class="hero-main" src="${heroSrc}" alt=""><div class="hero-sun"></div><div class="hero-dusk"></div></div>
     <canvas id="gl" class="glow"></canvas>
     <div id="labels" class="off"></div>
     <div id="tip" class="glass"></div>
     <header>
       <div class="brand glass">
-        <img class="nm nm-light" src="brand/nm-mark.png" alt="Novogradnje Maribor" width="34" height="36"><img class="nm nm-dark" src="brand/nm-mark-dark.png" alt="" aria-hidden="true" width="34" height="36">
+        <img class="nm nm-light" src="${asset('brand/nm-mark.png')}" alt="Novogradnje Maribor" width="34" height="36"><img class="nm nm-dark" src="${asset('brand/nm-mark-dark.png')}" alt="" aria-hidden="true" width="34" height="36">
         <div><b>Novi vrtovi</b><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav></div>
       </div>
       <div class="hdr-right"><button class="themebtn glass" id="theme" type="button"></button>
