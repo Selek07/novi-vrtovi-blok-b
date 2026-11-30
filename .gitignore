@@ -14,3 +14,7 @@ shots/m5/*.png
 shots/m6/*.png
 tools/render_pack/results/
 tools/render_pack/rejected/
+.claude/
+# test screenshots (reproducible with scripts/shots.mjs); keep only report.json files
+shots/**/*.png
+shots/**/*.jpg

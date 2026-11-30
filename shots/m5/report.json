@@ -1,6 +1,6 @@
 {
  "milestone": "m5",
- "when": "2026-11-29T15:14:23.438Z",
+ "when": "2026-11-29T21:35:15.304Z",
  "pages": [
   {
    "name": "dusk-hero-desktop"
@@ -17,13 +17,13 @@
   {
    "name": "perf-floor-3-desktop",
    "perf": {
-    "calls": 156,
-    "triangles": 21478,
+    "calls": 157,
+    "triangles": 21480,
     "textures": 19,
-    "geometries": 208,
+    "geometries": 204,
     "dpr": 2
    },
-   "msPerFrame": 3.401666666691502
+   "msPerFrame": 3.481666666766008
   },
   {
    "name": "dusk-apt-desktop"
@@ -52,13 +52,13 @@
   {
    "name": "perf-floor-3-mobile",
    "perf": {
-    "calls": 156,
-    "triangles": 21478,
+    "calls": 157,
+    "triangles": 21480,
     "textures": 19,
-    "geometries": 195,
+    "geometries": 192,
     "dpr": 1.75
    },
-   "msPerFrame": 0.9
+   "msPerFrame": 1.375
   },
   {
    "name": "dusk-floor-3-sheet-open-mobile"
@@ -86,12 +86,12 @@
   {
    "name": "desktop: transition frame rate >= 50 fps",
    "ok": true,
-   "value": 53
+   "value": 54
   },
   {
    "name": "desktop: floor view renders in < 16.7 ms (60 fps)",
    "ok": true,
-   "value": 3.4
+   "value": 3.5
   },
   {
    "name": "mobile: theme button switches to dusk",
@@ -101,12 +101,12 @@
   {
    "name": "mobile: transition frame rate >= 50 fps",
    "ok": true,
-   "value": 60
+   "value": 61
   },
   {
    "name": "mobile: floor view renders in < 16.7 ms (60 fps)",
    "ok": true,
-   "value": 0.9
+   "value": 1.4
   },
   {
    "name": "mobile: floor sheet starts collapsed",
