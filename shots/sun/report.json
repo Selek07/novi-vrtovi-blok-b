@@ -1,0 +1,137 @@
+{
+ "milestone": "sun",
+ "when": "2026-11-29T21:34:41.548Z",
+ "pages": [
+  {
+   "name": "hero-jun-0700-desktop"
+  },
+  {
+   "name": "hero-jun-1000-desktop"
+  },
+  {
+   "name": "hero-jun-1300-desktop"
+  },
+  {
+   "name": "hero-jun-1630-desktop"
+  },
+  {
+   "name": "hero-jun-1945-desktop"
+  },
+  {
+   "name": "hero-jun-2115-desktop"
+  },
+  {
+   "name": "hero-dec-1200-desktop"
+  },
+  {
+   "name": "hero-0900-hover-2-desktop"
+  },
+  {
+   "name": "transition-desktop"
+  },
+  {
+   "name": "floor-2-desktop"
+  },
+  {
+   "name": "hero-back-desktop"
+  },
+  {
+   "name": "hero-jun-0700-mobile"
+  },
+  {
+   "name": "hero-jun-1000-mobile"
+  },
+  {
+   "name": "hero-jun-1300-mobile"
+  },
+  {
+   "name": "hero-jun-1630-mobile"
+  },
+  {
+   "name": "hero-jun-1945-mobile"
+  },
+  {
+   "name": "hero-jun-2115-mobile"
+  },
+  {
+   "name": "hero-dec-1200-mobile"
+  },
+  {
+   "name": "transition-mobile"
+  },
+  {
+   "name": "floor-2-mobile"
+  },
+  {
+   "name": "hero-back-mobile"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "desktop: sun bar shown on the hero",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "desktop: 21 Jun 13:00 sun altitude ~66 deg",
+   "ok": true,
+   "value": "66.9 / 181"
+  },
+  {
+   "name": "desktop: slider moves the sun",
+   "ok": true,
+   "value": "08:50"
+  },
+  {
+   "name": "desktop: play advances the clock",
+   "ok": true,
+   "value": "08:50 -> 10:23"
+  },
+  {
+   "name": "desktop: sun bar hidden in the floor view",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "desktop: sun bar back on the hero",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "mobile: sun bar shown on the hero",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "mobile: 21 Jun 13:00 sun altitude ~66 deg",
+   "ok": true,
+   "value": "66.9 / 181"
+  },
+  {
+   "name": "mobile: slider moves the sun",
+   "ok": true,
+   "value": "08:35"
+  },
+  {
+   "name": "mobile: play advances the clock",
+   "ok": true,
+   "value": "08:35 -> 10:07"
+  },
+  {
+   "name": "mobile: sun bar hidden in the floor view",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "mobile: sun bar back on the hero",
+   "ok": true,
+   "value": true
+  },
+  {
+   "name": "zero console errors",
+   "ok": true,
+   "value": 0
+  }
+ ]
+}

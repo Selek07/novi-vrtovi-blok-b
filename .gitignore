@@ -18,3 +18,5 @@ tools/render_pack/rejected/
 # test screenshots (reproducible with scripts/shots.mjs); keep only report.json files
 shots/**/*.png
 shots/**/*.jpg
+tools/out/balconies/
+tools/out/trace/

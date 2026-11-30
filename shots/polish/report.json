@@ -1,0 +1,152 @@
+{
+ "milestone": "polish",
+ "when": "2026-11-30T17:34:29.085Z",
+ "pages": [
+  {
+   "name": "demo/hero-desktop"
+  },
+  {
+   "name": "demo/hero-sun-desktop"
+  },
+  {
+   "name": "demo/floor-1N-desktop"
+  },
+  {
+   "name": "demo/floor-3N-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-01-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-01-bottom-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-01-form-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-03-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-03-bottom-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-03-form-desktop"
+  },
+  {
+   "name": "demo/similar-B-1N-05-desktop"
+  },
+  {
+   "name": "demo/similar-B-3N-08-desktop"
+  },
+  {
+   "name": "demo/apt-B-1N-03-again-desktop"
+  },
+  {
+   "name": "demo/dusk-apt-desktop"
+  },
+  {
+   "name": "demo/dusk-floor-1N-desktop"
+  },
+  {
+   "name": "demo/en-floor-1N-desktop"
+  },
+  {
+   "name": "demo/en-apt-desktop"
+  },
+  {
+   "name": "demo/hero-laptop"
+  },
+  {
+   "name": "demo/hero-phone"
+  },
+  {
+   "name": "demo/hero-sun-phone"
+  },
+  {
+   "name": "demo/floor-1N-phone"
+  },
+  {
+   "name": "demo/floor-3N-phone"
+  },
+  {
+   "name": "demo/apt-B-1N-01-phone"
+  },
+  {
+   "name": "demo/apt-B-1N-03-phone"
+  },
+  {
+   "name": "demo/similar-B-1N-05-phone"
+  },
+  {
+   "name": "demo/similar-B-3N-08-phone"
+  },
+  {
+   "name": "demo/apt-B-1N-03-again-phone"
+  },
+  {
+   "name": "demo/dusk-apt-phone"
+  },
+  {
+   "name": "demo/dusk-floor-1N-phone"
+  },
+  {
+   "name": "demo/en-floor-1N-phone"
+  },
+  {
+   "name": "demo/en-apt-phone"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "demo desktop: building samples under hero UI",
+   "ok": true,
+   "value": "{\"header .brand\":0,\"header .hdr-right\":0,\"#panel\":0,\"#sunbtn\":0,\"#hint\":0}"
+  },
+  {
+   "name": "demo desktop: smart filter follows the 20 % rule (building 31/86)",
+   "ok": true,
+   "value": "[{\"f\":0,\"n\":19,\"a\":7,\"free\":false,\"want\":false,\"ok\":true},{\"f\":1,\"n\":17,\"a\":6,\"free\":false,\"want\":false,\"ok\":true},{\"f\":3,\"n\":15,\"a\":5,\"free\":false,\"want\":false,\"ok\":true},{\"f\":5,\"n\":5,\"a\":2,\"free\":false,\"want\":false,\"ok\":true}]"
+  },
+  {
+   "name": "demo desktop: sold B-1N-05 card offers similar available",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":1,\"apt\":null,\"busy\":false,\"scale\":0.915,\"free\":true}"
+  },
+  {
+   "name": "demo desktop: sold B-3N-08 card offers similar available",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":3,\"apt\":null,\"busy\":false,\"scale\":0.928,\"free\":true}"
+  },
+  {
+   "name": "demo laptop: building samples under hero UI",
+   "ok": true,
+   "value": "{\"header .brand\":0,\"header .hdr-right\":0,\"#panel\":0,\"#sunbtn\":0,\"#hint\":0}"
+  },
+  {
+   "name": "demo phone: building samples under hero UI",
+   "ok": true,
+   "value": "{\"header .brand\":0,\"header .hdr-right\":0,\"#panel\":0,\"#sunbtn\":0}"
+  },
+  {
+   "name": "demo phone: smart filter follows the 20 % rule (building 31/86)",
+   "ok": true,
+   "value": "[{\"f\":0,\"n\":19,\"a\":7,\"free\":false,\"want\":false,\"ok\":true},{\"f\":1,\"n\":17,\"a\":6,\"free\":false,\"want\":false,\"ok\":true},{\"f\":3,\"n\":15,\"a\":5,\"free\":false,\"want\":false,\"ok\":true},{\"f\":5,\"n\":5,\"a\":2,\"free\":false,\"want\":false,\"ok\":true}]"
+  },
+  {
+   "name": "demo phone: sold B-1N-05 card offers similar available",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":1,\"apt\":null,\"busy\":false,\"scale\":0.915,\"free\":true}"
+  },
+  {
+   "name": "demo phone: sold B-3N-08 card offers similar available",
+   "ok": true,
+   "value": "{\"mode\":\"floor\",\"floor\":3,\"apt\":null,\"busy\":false,\"scale\":0.928,\"free\":true}"
+  },
+  {
+   "name": "zero console errors",
+   "ok": true,
+   "value": 0
+  }
+ ]
+}

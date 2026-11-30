@@ -1,0 +1,193 @@
+{
+  "when": "2026-11-30T17:32:48.227Z",
+  "engine": "chromium",
+  "file": "/Users/selek/Documents/Novi vrtovi pitch/07-spletna-stran-v2/dist-single/index.html",
+  "bytes": 20185286,
+  "errors": [],
+  "requests": [],
+  "checks": [
+    {
+      "name": "desktop: ready over file:// in 1155 ms",
+      "ok": true
+    },
+    {
+      "name": "desktop: hero + logo images decoded from data URIs",
+      "ok": true,
+      "value": {
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "desktop: floor 2 opened",
+      "ok": true,
+      "value": {
+        "mode": "floor",
+        "floor": 2,
+        "apt": null,
+        "busy": false,
+        "scale": 0.915,
+        "free": false
+      }
+    },
+    {
+      "name": "desktop: apartment B-2N-01 opened",
+      "ok": true,
+      "value": {
+        "mode": "apt",
+        "floor": 2,
+        "apt": "B-2N-01",
+        "busy": false,
+        "scale": 0.915,
+        "free": false
+      }
+    },
+    {
+      "name": "desktop: card images (render/plan + gallery) decoded",
+      "ok": true,
+      "value": {
+        "n": 5,
+        "bad": []
+      }
+    },
+    {
+      "name": "desktop: plan view image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "desktop: plan lightbox image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "desktop: gallery lightbox image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "desktop: all apartment cards open with images (86 of 86)",
+      "ok": true
+    },
+    {
+      "name": "desktop: plan textures resident on the GPU",
+      "ok": true,
+      "value": {
+        "calls": 145,
+        "triangles": 11962,
+        "textures": 9,
+        "geometries": 151,
+        "dpr": 2
+      }
+    },
+    {
+      "name": "desktop: back to hero",
+      "ok": true,
+      "value": {
+        "mode": "hero",
+        "floor": -1,
+        "apt": null,
+        "busy": false,
+        "scale": null,
+        "free": false
+      }
+    },
+    {
+      "name": "mobile: ready over file:// in 1524 ms",
+      "ok": true
+    },
+    {
+      "name": "mobile: hero + logo images decoded from data URIs",
+      "ok": true,
+      "value": {
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "mobile: floor 2 opened",
+      "ok": true,
+      "value": {
+        "mode": "floor",
+        "floor": 2,
+        "apt": null,
+        "busy": false,
+        "scale": 0.915,
+        "free": false
+      }
+    },
+    {
+      "name": "mobile: apartment B-2N-01 opened",
+      "ok": true,
+      "value": {
+        "mode": "apt",
+        "floor": 2,
+        "apt": "B-2N-01",
+        "busy": false,
+        "scale": 0.915,
+        "free": false
+      }
+    },
+    {
+      "name": "mobile: card images (render/plan + gallery) decoded",
+      "ok": true,
+      "value": {
+        "n": 5,
+        "bad": []
+      }
+    },
+    {
+      "name": "mobile: plan view image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "mobile: plan lightbox image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "mobile: gallery lightbox image decoded",
+      "ok": true,
+      "value": {
+        "n": 1,
+        "bad": []
+      }
+    },
+    {
+      "name": "mobile: back to hero",
+      "ok": true,
+      "value": {
+        "mode": "hero",
+        "floor": -1,
+        "apt": null,
+        "busy": false,
+        "scale": null,
+        "free": false
+      }
+    },
+    {
+      "name": "no console errors",
+      "ok": true
+    },
+    {
+      "name": "no network/file requests besides the file itself and Google Fonts",
+      "ok": true
+    }
+  ]
+}

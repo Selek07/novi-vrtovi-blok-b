@@ -1,0 +1,26 @@
+{
+ "milestone": "balc",
+ "when": "2026-11-29T21:34:03.659Z",
+ "pages": [
+  {
+   "name": "hover-1"
+  },
+  {
+   "name": "hover-2"
+  },
+  {
+   "name": "hover-3"
+  },
+  {
+   "name": "hover-4"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "zero console errors",
+   "ok": true,
+   "value": 0
+  }
+ ]
+}
