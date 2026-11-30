@@ -86,3 +86,22 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
   lightboxes, dark, desktop + phone, zero console errors, zero requests besides Google Fonts. All pass.
   The WebKit run renders fine but Playwright's WebKit mouse events land at wrong coordinates on this Mac, so it is not a
   reliable check yet; Safari not verified by hand.
+
+## Pitch polish pass — 2026-11-30
+- **One config file:** `src/config.ts` — `layoutIsReal` (false: "placement is illustrative" chip in the floor view, and the
+  card hides "pogled", which comes from that placement), `smartFreeBelow` (0.2), sales contact (phones, email
+  novivrtovi@novogradnje-maribor.si from their Novi vrtovi page, office Glavni trg 18, hours).
+- Floor view: status tint is multiplied into the plan (available 0.72, reserved 0.66, sold 0.42), dark walls (#7a6d63),
+  closer/higher camera, 14 px labels (filled green when available), thick status frames, faint ground shadow.
+- Apartment card ends with "Naslednji korak": book a viewing (form pre-filled with the code) or, for sold flats,
+  "Podobna prosta stanovanja" (floor view with only-available on; a floor with none points to floors that have some).
+- Hero: sun panel folds into a round button (state in localStorage `nv-sun-open`); slim floor card on the lawn.
+  `node scripts/shots.mjs polish` samples the hover model under every hero control: 0 at 1440×860 and 1280×720.
+- Smart filter: "only available" turns on when <20 % are free on the floor or in the building (always, at 3/86), except
+  on floors with none free (they point elsewhere instead); once the user toggles it, it stays their choice.
+- Plans are WebP now (6.4 → 2.6 MB, no visible change). Sizes: dist/ 15.4 MB (200 files), dist-single 20.2 MB.
+- **iCloud:** ~/Documents is synced ("Desktop & Documents"). Emptying dist/ and rewriting it made iCloud leave
+  "<name> 2" copies (the 78 Finder-looking duplicates). dist/ is now built in place (`emptyOutDir: false`) and
+  `npm run build` ends with `scripts/clean-dupes.mjs` (removes byte-identical copies + stale files).
+- `scripts/single-check.mjs` reloads after its 20× sweep (a global timescale change mid-session left new tweens
+  scheduled on the fast clock and the check timed out now and then).
