@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build && vite build --mode single",
+    "build": "tsc --noEmit && vite build && vite build --mode single && node scripts/clean-dupes.mjs",
     "preview": "vite preview",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "clean:dupes": "node scripts/clean-dupes.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
