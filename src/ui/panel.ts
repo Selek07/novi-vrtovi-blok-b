@@ -154,8 +154,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     <div class="hrow"><div><div class="kick">${L.names[s.floor]} · ${L.rooms(a.rooms)}</div><h2>${esc(a.code)}</h2></div>
     <div class="nav"><button id="pv" aria-label="${L.prev}">${chev('l')}</button><button id="nx" aria-label="${L.next}">${chev('r')}</button></div></div>
     <span class="status" style="background:${col}">${L[a.status]}</span>
-    <div class="price">${a.price > 0 ? eur(a.price) : '—'}</div>
-    <div class="ppm">${a.price > 0 ? `${num(Math.round(a.price / a.m2))} ${L.ppm}` : ''}</div>
+    ${a.price > 0 ? `<div class="price">${eur(a.price)}</div><div class="ppm">${num(Math.round(a.price / a.m2))} ${L.ppm}</div>` : '<div class="nopr"></div>'}
     <div class="stats">
       <div><b>${num(a.m2)} m²</b><span>${L.size}</span></div>
       <div><b>${a.rooms}</b><span>${L.roomsL}</span></div>

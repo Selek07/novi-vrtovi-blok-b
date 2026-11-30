@@ -139,6 +139,7 @@ header > * { pointer-events: auto }
 .status { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #fff }
 .price { font: 800 34px/1.1 var(--ft); margin: 12px 0 2px; white-space: nowrap }
 .ppm { color: var(--mute); font-size: 14px }
+.nopr { height: 4px }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 }
 .stats div { background: var(--soft); border-radius: 12px; padding: 10px 12px }
 .stats b { display: block; font: 800 19px/1.2 var(--ft) }
@@ -290,3 +291,4 @@ body.native .dbg { display: none }
 }
 .smart { margin: -2px 0 10px; font-size: 13px; color: var(--mute) }
 .smart button { border: 0; background: none; padding: 6px 2px; min-height: 32px; color: var(--acc-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+@media (max-width: 759px) { :root.sun-open #panel.hcard { top: calc(var(--hero-h, 300px) + 64px) } }

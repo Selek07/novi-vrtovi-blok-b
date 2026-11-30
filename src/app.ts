@@ -566,6 +566,7 @@ export function runApp(root: HTMLElement): void {
     sunBtn.setAttribute('aria-expanded', String(show))
     sunBtn.setAttribute('aria-label', L.sunTitle); sunBtn.title = L.sunTitle
     sunBtn.classList.toggle('on', show)
+    document.documentElement.classList.toggle('sun-open', show)
     sunBtn.classList.toggle('night', sunP.alt < -0.83)
     sunbar.querySelector('.sb-x')!.setAttribute('aria-label', L.close)
     sunbar.querySelector('.sb-title')!.textContent = L.sunTitle
