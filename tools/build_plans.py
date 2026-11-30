@@ -2,7 +2,7 @@
 
 1. Floor plans: every Block B plan in 02-tlorisi/seznam-stanovanj.csv (86, block G is skipped) is cropped to its
    content exactly like v1's tools/layout.py (pixels darker than 235, margin -4/+5 px), shrunk to <= 1400 px and saved
-   as public/plans/<code>.jpg. The crop size is checked against v1's cw/ch, because v1's wall rectangles are relative
+   as public/plans/<code>.webp. The crop size is checked against v1's cw/ch, because v1's wall rectangles are relative
    to that crop.
 2. src/data/apartments.json: v1's per-apartment data from 06-spletna-stran/data.js (walls, crop size, rotation k,
    row, m2, rooms, placeholder price/status, view, outdoor). v1's x/z positions are dropped: v2 places apartments
@@ -56,7 +56,7 @@ def group_layouts(apts):
     """Apartments whose cropped plans match (same size, same drawing) share one layout id and one render."""
     groups = []
     for a in apts:
-        sig = np.asarray(Image.open(PLANS_OUT / f"{a['code']}.jpg").convert('L').resize((96, 96)), float) / 255
+        sig = np.asarray(Image.open(PLANS_OUT / f"{a['code']}.webp").convert('L').resize((96, 96)), float) / 255
         for g in groups:
             b = g['first']
             if abs(a['cw'] - b['cw']) < 0.08 and abs(a['ch'] - b['ch']) < 0.08 and np.abs(sig - g['sig']).mean() < 0.035:
@@ -153,14 +153,14 @@ def main():
         a = v1[code]
         worst = max(worst, abs(cw - a['cw']), abs(ch - a['ch']))
         c.thumbnail((MAX, MAX), Image.LANCZOS)
-        c.save(PLANS_OUT / f'{code}.jpg', quality=82, optimize=True, progressive=True)
+        c.save(PLANS_OUT / f'{code}.webp', quality=86, method=6)   # line art: WebP is ~60 % smaller than JPEG, no ringing
         R = real[code]
         rooms = int(R['rooms']) if R['rooms'].is_integer() else R['rooms']
         apts.append(dict(
             code=code, floor=a['floor'], num=int(code.split('-')[-1]), row=a['row'], k=a['k'],
             cw=a['cw'], ch=a['ch'], fw=a['fw'], fd=a['fd'], m2=R['m2'], rooms=rooms,
             status=R['status'], price=R['price'], view=a['view'], outdoor=a['outdoor'],
-            plan=f'plans/{code}.jpg', planPx=[c.width, c.height], gallery=gallery_for(code, R['rooms']),
+            plan=f'plans/{code}.webp', planPx=[c.width, c.height], gallery=gallery_for(code, R['rooms']),
             walls=a['walls'],
         ))
         full[code] = im.crop((x0, y0, x1, y1))
