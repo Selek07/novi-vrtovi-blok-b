@@ -105,3 +105,10 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
   `npm run build` ends with `scripts/clean-dupes.mjs` (removes byte-identical copies + stale files).
 - `scripts/single-check.mjs` reloads after its 20× sweep (a global timescale change mid-session left new tweens
   scheduled on the fast clock and the check timed out now and then).
+
+## Demo status mix — 2026-11-30 (owner's decision)
+- `config.demoStatuses: true` replaces the real statuses (3 of 86 free) with a fixed illustrative mix per floor
+  (~35 % available, ~15 % reserved, rest sold; `src/data/demo.ts`, stable hash of the code): 31 / 14 / 41 overall.
+  The 3 really free flats stay free with their real prices; the others say "Cena na povpraševanje" (no invented prices).
+- The UI says so: hero source line "Statusi so ponazoritev · podatki: novogradnje-maribor.si", card/floor footnote
+  "… Statusi so ponazoritev." Set `demoStatuses: false` to show the real sales list again.

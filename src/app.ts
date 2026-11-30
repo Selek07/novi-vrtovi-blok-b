@@ -26,12 +26,14 @@ import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from
 import { HeroShade } from './three/heroShade'
 import { SEASONS, dayLength, smooth, sunDirection, sunPosition, type SunPos } from './three/sun'
 import { config } from './config'
+import { withDemoStatuses } from './data/demo'
 import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
 import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type PanelActions } from './ui/panel'
 
 const CAM = cameraData as unknown as CameraData
 const MASS = massingData as unknown as MassingData
-const APTS = (apartmentsData as unknown as { apartments: Apartment[] }).apartments
+const REAL_APTS = (apartmentsData as unknown as { apartments: Apartment[] }).apartments
+const APTS = (config.demoStatuses ? withDemoStatuses(REAL_APTS) : REAL_APTS)
   .map(a => ({ ...a, plan: asset(a.plan), render: a.render ? asset(a.render) : a.render }))
 const GAL_RAW = galleryData as unknown as GalleryData
 const GAL: GalleryData = { ...GAL_RAW, types: Object.fromEntries(Object.entries(GAL_RAW.types).map(([k, list]) => [k, list.map(g => ({ ...g, src: asset(g.src) }))])) }

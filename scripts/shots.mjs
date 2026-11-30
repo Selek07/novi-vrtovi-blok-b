@@ -294,18 +294,20 @@ async function polish(browser, base) {
     })
     if (cover) { const n = Object.values(cover).reduce((a, b) => a + b, 0); report.checks.push({ name: `${tag} ${vpName}: building samples under hero UI`, ok: vpName === 'phone' || n === 0, value: JSON.stringify(cover) }) }
     if (vpName === 'laptop') { await ctx.close(); continue }
-    // smart default filter: 1N (1 of 17 free) → on; 3N (none free) → off + pointer to other floors; user's choice sticks
+    // smart default filter: on exactly when <20 % are free on the floor or in the building (and the floor has some)
     {
-      const st = async () => page.evaluate(() => window.__nv.state())
-      await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
-      const on1 = (await st()).free, line = !!(await page.$('#panel .smart'))
-      await page.evaluate(() => { window.__nv.openFloor(3) }); await idle(page)
-      const on3 = (await st()).free, box = !!(await page.$('#panel .elsewhere'))
-      await page.evaluate(() => { window.__nv.openFloor(2) }); await idle(page)
-      await page.click('#showall'); await sleep(200)
-      await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
-      const after = (await st()).free
-      report.checks.push({ name: `${tag} ${vpName}: smart filter (1N on + line, 3N off + other floors, 'show all' sticks)`, ok: on1 && line && !on3 && box && !after, value: JSON.stringify({ on1, line, on3, box, after }) })
+      const res = []
+      const count = () => page.evaluate(() => {
+        const fl = [...document.querySelectorAll('#panel .list button')]
+        return { n: fl.length, a: fl.filter(b => b.querySelector('.dot.available')).length, free: window.__nv.state().free }
+      })
+      const all = await page.evaluate(() => [...document.querySelectorAll('#panel .fl-row small')].map(e => e.textContent.split('/').map(Number)).reduce((s, [a, n]) => [s[0] + a, s[1] + n], [0, 0]))
+      for (const f of [0, 1, 3, 5]) {
+        await page.evaluate(f => { window.__nv.openFloor(f) }, f); await idle(page)
+        const c = await count(), want = c.a > 0 && (c.a / c.n < 0.2 || all[0] / all[1] < 0.2)
+        res.push({ f, ...c, want, ok: c.free === want })
+      }
+      report.checks.push({ name: `${tag} ${vpName}: smart filter follows the 20 % rule (building ${all[0]}/${all[1]})`, ok: res.every(r => r.ok), value: JSON.stringify(res) })
       await page.reload(); await idle(page); await page.evaluate(() => { window.__nv.setTheme('light') })
     }
     if (await page.$('#sunbtn')) { await page.click('#sunbtn'); await sleep(500) }
@@ -328,14 +330,16 @@ async function polish(browser, base) {
       }
     }
     // sold → "similar available": on 1N (has one) and on 3N (has none)
-    for (const code of ['B-1N-03', 'B-3N-02']) {
-      await page.evaluate(c => { window.__nv.selectApt(c) || 0; const f = +c.split('-')[1].replace('N', '').replace('P', '0'); if (window.__nv.state().floor !== f) window.__nv.openFloor(f) }, code); await idle(page)
+    for (const fl of [1, 3]) {
+      await page.evaluate(f => { window.__nv.openFloor(f) }, fl); await idle(page)
+      await page.evaluate(() => { const b = document.querySelector('#showall'); if (b) b.click() }); await sleep(200)
+      const code = await page.evaluate(() => [...document.querySelectorAll('#panel .list button')].find(b => b.querySelector('.dot.sold'))?.dataset.c)
       await page.evaluate(c => { window.__nv.selectApt(c) }, code); await idle(page)
       if (await page.$('#similar')) { await page.click('#similar'); await idle(page); await sleep(400); await shot(`similar-${code}`) }
       report.checks.push({ name: `${tag} ${vpName}: sold ${code} card offers similar available`, ok: (await page.evaluate(() => window.__nv.state().mode)) === 'floor', value: await page.evaluate(() => JSON.stringify(window.__nv.state())) })
     }
     await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
-    await page.evaluate(() => { window.__nv.selectApt('B-1N-03') }); await idle(page)
+    await page.evaluate(() => { window.__nv.selectApt('B-1N-03') }); await idle(page); await sleep(400); await shot('apt-B-1N-03-again')
     await page.evaluate(() => { window.__nv.setTheme('dark') }); await sleep(900); await shot('dusk-apt')
     await page.keyboard.press('Escape'); await idle(page); await sleep(400); await shot('dusk-floor-1N')
     await page.evaluate(() => { window.__nv.setTheme('light') }); await sleep(700)

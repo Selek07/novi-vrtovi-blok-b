@@ -45,7 +45,7 @@ export const counts = (L: Apartment[]) => {
 }
 const bar = (c: Record<Status, number>) => `<div class="bar">${STATUSES.map(k => c[k] ? `<i class="${k}" style="flex:${c[k]}"></i>` : '').join('')}</div>`
 const legend = (note = false) => `<div class="legend">${STATUSES.map(k => `<span><i class="${k}"></i>${t()[k]}</span>`).join('')}</div>
-  <div class="demo">${t().demo}${note && !config.layoutIsReal ? `<br>${t().layoutNote}` : ''}</div>`
+  <div class="demo">${config.demoStatuses ? t().demoStatuses : t().demo}${note && !config.layoutIsReal ? `<br>${t().layoutNote}` : ''}</div>`
 
 export function passes(a: Apartment, f: Filters): boolean {
   if (f.free && a.status !== 'available') return false
@@ -80,7 +80,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
         const c = counts(F), col = c.available ? 'var(--available)' : 'var(--sold)'
         return `<button class="fl-row ${s.hoverF === f ? 'on' : ''}" data-f="${f}" aria-label="${L.names[f]}, ${L.availOf(c.available, F.length)}"><b>${L.short[f]}</b><small>${c.available}/${F.length}</small><i style="background:${col}"></i></button>`
       }).join('')}</div>
-      <div class="hc-foot"><span class="lg">${STATUSES.map(k => `<span><i class="${k}"></i>${L[k]}</span>`).join('')}</span><span class="src" title="${L.demo}">${L.srcShort}</span></div>`
+      <div class="hc-foot"><span class="lg">${STATUSES.map(k => `<span><i class="${k}"></i>${L[k]}</span>`).join('')}</span><span class="src" title="${config.demoStatuses ? L.demoStatuses : L.demo}">${config.demoStatuses ? L.srcShortDemo : L.srcShort}</span></div>`
     el.querySelectorAll<HTMLButtonElement>('.fl-row').forEach(b => {
       const f = +b.dataset.f!
       b.addEventListener('click', () => act.openFloor(f))
@@ -154,7 +154,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     <div class="hrow"><div><div class="kick">${L.names[s.floor]} · ${L.rooms(a.rooms)}</div><h2>${esc(a.code)}</h2></div>
     <div class="nav"><button id="pv" aria-label="${L.prev}">${chev('l')}</button><button id="nx" aria-label="${L.next}">${chev('r')}</button></div></div>
     <span class="status" style="background:${col}">${L[a.status]}</span>
-    ${a.price > 0 ? `<div class="price">${eur(a.price)}</div><div class="ppm">${num(Math.round(a.price / a.m2))} ${L.ppm}</div>` : '<div class="nopr"></div>'}
+    ${a.price > 0 ? `<div class="price">${eur(a.price)}</div><div class="ppm">${num(Math.round(a.price / a.m2))} ${L.ppm}</div>` : a.status !== 'sold' ? `<div class="price por">${L.priceOnRequest}</div>` : '<div class="nopr"></div>'}
     <div class="stats">
       <div><b>${num(a.m2)} m²</b><span>${L.size}</span></div>
       <div><b>${a.rooms}</b><span>${L.roomsL}</span></div>

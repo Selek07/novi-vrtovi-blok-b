@@ -140,6 +140,7 @@ header > * { pointer-events: auto }
 .price { font: 800 34px/1.1 var(--ft); margin: 12px 0 2px; white-space: nowrap }
 .ppm { color: var(--mute); font-size: 14px }
 .nopr { height: 4px }
+.price.por { font-size: 22px; margin: 12px 0 6px }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 }
 .stats div { background: var(--soft); border-radius: 12px; padding: 10px 12px }
 .stats b { display: block; font: 800 19px/1.2 var(--ft) }

@@ -9,6 +9,13 @@ export const config = {
    */
   layoutIsReal: false,
 
+  /**
+   * Show an illustrative status mix (~35 % available, ~15 % reserved per floor; src/data/demo.ts) instead of the real
+   * sales list (3 of 86 available on 29. 11. 2026). For the pitch only; the UI then says statuses are illustrative and
+   * shows "price on request" where no real price exists. Set to false to show the real list again.
+   */
+  demoStatuses: true,
+
   /** "Only available" turns itself on when fewer than this share of a floor's (or the building's) apartments are free. */
   smartFreeBelow: 0.2,
 
