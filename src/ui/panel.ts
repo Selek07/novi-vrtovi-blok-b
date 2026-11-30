@@ -1,5 +1,6 @@
 // Side panel / bottom sheet: hero floor card, floor panel with filters and list, apartment card (v1 port).
 import type { Apartment, GalleryData, GalleryImage, Status } from '../data/types'
+import { config } from '../config'
 import { esc, eur, num, t } from './i18n'
 
 export type Mode = 'hero' | 'floor' | 'apt'
@@ -41,7 +42,7 @@ export const counts = (L: Apartment[]) => {
 }
 const bar = (c: Record<Status, number>) => `<div class="bar">${STATUSES.map(k => c[k] ? `<i class="${k}" style="flex:${c[k]}"></i>` : '').join('')}</div>`
 const legend = (note = false) => `<div class="legend">${STATUSES.map(k => `<span><i class="${k}"></i>${t()[k]}</span>`).join('')}</div>
-  <div class="demo">${t().demo}${note ? `<br>${t().layoutNote}` : ''}</div>`
+  <div class="demo">${t().demo}${note && !config.layoutIsReal ? `<br>${t().layoutNote}` : ''}</div>`
 
 export function passes(a: Apartment, f: Filters): boolean {
   if (f.free && a.status !== 'available') return false
@@ -93,6 +94,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     el.innerHTML = `${grab()}<button class="back" id="bk">← ${L.building}</button>
       <div class="hrow"><div><div class="kick">${L.block}</div><h2>${L.names[s.floor]}</h2></div>
       <div class="nav"><button id="up" aria-label="${L.up}" ${s.floor >= s.floors.length - 1 ? 'disabled' : ''}>${chev('up')}</button><button id="dn" aria-label="${L.down}" ${s.floor <= 0 ? 'disabled' : ''}>${chev('down')}</button></div></div>
+      ${config.layoutIsReal ? '' : `<div class="ilchip" role="note">${L.layoutChip}</div>`}
       <p>${L.availOf(c.available, F.length)}</p>${bar(c)}
       <div class="flabel">${L.roomsS}</div>
       <div class="chips" id="rc">${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" aria-pressed="${s.filt.rooms === r}">${r === 0 ? L.all : r === 5 ? '5+' : r}</button>`).join('')}</div>
@@ -148,8 +150,8 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
       <div><b>${num(a.m2)} m²</b><span>${L.size}</span></div>
       <div><b>${a.rooms}</b><span>${L.roomsL}</span></div>
       <div><b>${L.names[s.floor]}</b><span>${L.floor}</span></div>
-      <div><b>${L.views[a.view]}</b><span>${L.view}</span></div>
-      <div style="grid-column:1/-1"><b>${out}</b><span>${L.outdoor}</span></div>
+      ${config.layoutIsReal ? `<div><b>${L.views[a.view]}</b><span>${L.view}</span></div>` : ''}
+      <div${config.layoutIsReal ? ' style="grid-column:1/-1"' : ''}><b>${out}</b><span>${L.outdoor}</span></div>
     </div>
     ${a.render ? `<div class="seg" role="tablist"><button role="tab" data-v="render" aria-selected="${s.view !== 'plan'}">${L.inside}</button><button role="tab" data-v="plan" aria-selected="${s.view === 'plan'}">${L.plan}</button></div>` : `<div class="flabel" style="margin-bottom:6px">${L.plan}</div>`}
     ${a.render && s.view !== 'plan'

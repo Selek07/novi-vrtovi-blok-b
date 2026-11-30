@@ -163,7 +163,7 @@ export function runApp(root: HTMLElement): void {
   function freeRect(): FreeRect {
     const vw = innerWidth, vh = innerHeight
     if (vw >= MOBILE_MAX) return { x: 0, y: 76, w: vw - 420, h: vh - 76 }
-    const sheetH = mode === 'hero' ? 0 : sheet === 'peek' ? 158 : vh * 0.62 + 8
+    const sheetH = mode === 'hero' ? 0 : sheet === 'peek' ? 178 : vh * 0.62 + 8
     return { x: 0, y: 64, w: vw, h: vh - sheetH - 64 }
   }
   function toggleSheet(): void {

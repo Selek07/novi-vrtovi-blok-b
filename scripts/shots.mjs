@@ -272,6 +272,56 @@ async function balc(browser, base) {
   await ctx.close()
 }
 
+async function polish(browser, base) {
+  // the views asked for in the pitch polish pass; NV_TAG=before|after picks the output folder
+  const tag = process.env.NV_TAG || 'after'
+  const out = join(ROOT, 'shots', `polish-${tag}`); mkdirSync(out, { recursive: true })
+  const SMALL = { width: 1280, height: 720 }
+  for (const [vpName, vp, opts] of [['desktop', DESKTOP, {}], ['laptop', SMALL, {}], ['phone', MOBILE, { mobile: true, dpr: 3 }]]) {
+    if (process.env.NV_ONLY && !process.env.NV_ONLY.split(',').includes(vpName)) continue
+    const { ctx, page } = await openPage(browser, `${base}/`, vp, opts)
+    const shot = async name => { await page.screenshot({ path: join(out, `${name}-${vpName}.png`) }); report.pages.push({ name: `${tag}/${name}-${vpName}` }) }
+    await idle(page)
+    await page.evaluate(() => { window.__nv.setTheme('light'); try { localStorage.removeItem('nv-sun-open') } catch {} })
+    await sleep(400); await shot('hero')
+    // how much of the building is under UI (sampled every 6 px with the hover pick); 0 is the goal
+    const cover = await page.evaluate(() => {
+      const nv = window.__nv; if (!nv.pickAt) return null
+      const els = ['header .brand', 'header .hdr-right', '#panel', '#sunbar', '#sunbtn', '#hint'].map(s => [s, document.querySelector(s)]).filter(([, e]) => e && e.getBoundingClientRect().width && getComputedStyle(e).opacity !== '0' && getComputedStyle(e).display !== 'none')
+      const res = {}
+      for (const [s, e] of els) { const r = e.getBoundingClientRect(); let n = 0; for (let x = r.left + 3; x < r.right; x += 6) for (let y = r.top + 3; y < r.bottom; y += 6) if (nv.pickAt(x, y) >= 0) n++; res[s] = n }
+      return res
+    })
+    if (cover) { const n = Object.values(cover).reduce((a, b) => a + b, 0); report.checks.push({ name: `${tag} ${vpName}: building samples under hero UI`, ok: vpName === 'phone' || n === 0, value: JSON.stringify(cover) }) }
+    if (vpName === 'laptop') { await ctx.close(); continue }
+    if (await page.$('#sunbtn')) { await page.click('#sunbtn'); await sleep(500) }
+    await shot('hero-sun')
+    if (await page.$('#sunbtn')) { await page.mouse.click(vp.width / 2, 60); await sleep(400) }
+    for (const f of [1, 3]) {
+      await page.evaluate(f => { window.__nv.openFloor(f) }, f); await idle(page); await sleep(500)
+      await shot(`floor-${f}N`)
+      await page.evaluate(() => { window.__nv.toHero() }); await idle(page)
+    }
+    await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
+    for (const code of ['B-1N-01', 'B-1N-03']) {
+      await page.evaluate(c => { window.__nv.selectApt(c) }, code); await idle(page); await sleep(500)
+      await shot(`apt-${code}`)
+      if (vpName === 'desktop') {
+        await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(300)
+        await shot(`apt-${code}-bottom`)
+        await page.evaluate(() => { document.getElementById('panel').scrollTop = 0 })
+      }
+    }
+    await page.evaluate(() => { window.__nv.setTheme('dark') }); await sleep(900); await shot('dusk-apt')
+    await page.keyboard.press('Escape'); await idle(page); await sleep(400); await shot('dusk-floor-1N')
+    await page.evaluate(() => { window.__nv.setTheme('light') }); await sleep(700)
+    await page.click('#lang button[data-lang=en]'); await sleep(400); await shot('en-floor-1N')
+    await page.evaluate(() => { window.__nv.selectApt('B-1N-01') }); await idle(page); await sleep(400); await shot('en-apt')
+    await page.click('#lang button[data-lang=sl]')
+    await ctx.close()
+  }
+}
+
 const server = await createServer({ root: ROOT, server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' })
 await server.listen()
 const base = 'http://127.0.0.1:5199'
@@ -282,6 +332,7 @@ try {
   else if (MS === 'm5') await m5(browser, base)
   else if (MS === 'sun') await sun(browser, base)
   else if (MS === 'balc') await balc(browser, base)
+  else if (MS === 'polish') await polish(browser, base)
   else throw new Error(`unknown milestone ${MS}`)
 } finally {
   await browser.close()
