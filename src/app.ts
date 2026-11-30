@@ -403,6 +403,12 @@ export function runApp(root: HTMLElement): void {
     setView: v => { cardView = v; render() },
     toggleSheet,
     lightbox: (imgs, i) => openLB(imgs, i),
+    similarFree: () => {
+      // sold apartment → back to its floor showing only what can still be bought (the floor panel points to other floors if none)
+      filt.free = true; filt.rooms = 0
+      toFloor(); refresh3D(); render()
+      if (phone() && !counts(floors[floor]).available && sheet === 'peek') toggleSheet()   // show where the free ones are
+    },
   }
   function crumbs(): void {
     const L = t()
@@ -432,6 +438,7 @@ export function runApp(root: HTMLElement): void {
     hint.textContent = mode === 'hero' ? L.hintH : L.hint
     lb.querySelector('.x')!.setAttribute('aria-label', L.close)
     renderSunbar()
+    labelsEl.classList.toggle('crowded', phone() && sheet === 'full' && mode === 'floor')   // tiny floor above an open sheet
     skyEl.style.opacity = String(mode === 'hero' ? 0 : shared.uNight.value * (1 - thm.d))
   }
 

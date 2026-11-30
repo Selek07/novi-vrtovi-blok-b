@@ -309,9 +309,19 @@ async function polish(browser, base) {
       if (vpName === 'desktop') {
         await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(300)
         await shot(`apt-${code}-bottom`)
+        if (await page.$('#book')) { await page.click('#book'); await sleep(300); await page.evaluate(() => { const p = document.getElementById('panel'); p.scrollTop = p.scrollHeight }); await sleep(200); await shot(`apt-${code}-form`) }
         await page.evaluate(() => { document.getElementById('panel').scrollTop = 0 })
       }
     }
+    // sold → "similar available": on 1N (has one) and on 3N (has none)
+    for (const code of ['B-1N-03', 'B-3N-02']) {
+      await page.evaluate(c => { window.__nv.selectApt(c) || 0; const f = +c.split('-')[1].replace('N', '').replace('P', '0'); if (window.__nv.state().floor !== f) window.__nv.openFloor(f) }, code); await idle(page)
+      await page.evaluate(c => { window.__nv.selectApt(c) }, code); await idle(page)
+      if (await page.$('#similar')) { await page.click('#similar'); await idle(page); await sleep(400); await shot(`similar-${code}`) }
+      report.checks.push({ name: `${tag} ${vpName}: sold ${code} card offers similar available`, ok: (await page.evaluate(() => window.__nv.state().mode)) === 'floor', value: await page.evaluate(() => JSON.stringify(window.__nv.state())) })
+    }
+    await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
+    await page.evaluate(() => { window.__nv.selectApt('B-1N-03') }); await idle(page)
     await page.evaluate(() => { window.__nv.setTheme('dark') }); await sleep(900); await shot('dusk-apt')
     await page.keyboard.press('Escape'); await idle(page); await sleep(400); await shot('dusk-floor-1N')
     await page.evaluate(() => { window.__nv.setTheme('light') }); await sleep(700)
