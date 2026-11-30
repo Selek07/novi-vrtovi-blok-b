@@ -80,7 +80,18 @@ header > * { pointer-events: auto }
 .lang button[aria-pressed=true] { background: var(--acc); color: var(--acc-ink) }
 
 #panel { position: fixed; z-index: 7; top: 84px; right: max(2vw, 12px); width: 370px; max-height: calc(100% - 104px); overflow: auto; border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .35); transition: opacity .3s }
-#panel.hcard { top: auto; bottom: max(2vw, 14px); width: 400px; padding: 18px 18px 14px }
+#panel.hcard { top: auto; bottom: 14px; right: 14px; width: 372px; padding: 11px 12px 9px; border-radius: 18px }
+.hc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px }
+#panel.hcard .hc-top h2 { font-size: 18px; margin: 0 }
+.hc-top span { font-size: 13px; color: var(--mute); white-space: nowrap }
+.hc-lead { display: none }
+#panel.hcard .fgrid button { min-height: 52px; padding: 6px 2px 5px; gap: 1px }
+#panel.hcard .fgrid button b { font-size: 17px }
+.hc-foot { display: grid; gap: 2px; margin: 7px 2px 0; font-size: 11.5px; line-height: 1.4; color: var(--mute) }
+.hc-foot .lg { display: flex; gap: 12px }
+.hc-foot .lg span { display: flex; align-items: center; gap: 5px; white-space: nowrap }
+.hc-foot .lg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none }
+.hc-foot .src { font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #panel.swap { opacity: 0 }
 #panel h2 { font: 800 28px/1.06 var(--ft); margin: 0 0 6px; text-wrap: balance }
 #panel.hcard h2 { font-size: 24px }
@@ -176,7 +187,7 @@ form textarea { min-height: 84px; resize: vertical }
   .grab { display: grid; place-items: center; width: calc(100% + 32px); height: 26px; margin: 0 -16px; border: 0; background: none; padding: 0 }
   .grab i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); box-shadow: inset 0 0 0 1px var(--line) }
   .back { min-height: 36px; padding: 2px 0 }
-  #panel.hcard { top: calc(var(--hero-h, 300px) + 66px); max-height: none }
+  #panel.hcard { top: calc(var(--hero-h, 300px) + 6px); bottom: auto; max-height: none }
   .lab { height: 28px; padding: 0 9px; gap: 5px; font-size: 14px; border-radius: 14px }
   .lab::before { inset: -8px -6px }
   .lab i { width: 7px; height: 7px }
@@ -202,9 +213,17 @@ body.native .dbg { display: none }
 .hero .hero-shade { position: absolute; pointer-events: none }
 .hero .hero-sun { position: absolute; inset: 0; background: #fff; mix-blend-mode: multiply; pointer-events: none }
 #sky { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 30%, #2f2a35, #120e0b); transition: opacity .25s }
-#sunbar { position: fixed; left: max(2vw, 12px); bottom: 18px; z-index: 7; width: 272px; padding: 12px 14px 10px; border-radius: 18px; transition: opacity .4s, transform .4s }
-#sunbar.off { opacity: 0; transform: translateY(12px); pointer-events: none }
-.sb-top { display: flex; align-items: center; gap: 10px }
+#sunbtn { position: fixed; left: 14px; bottom: 14px; z-index: 7; width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; padding: 0; color: #e09a2c; box-shadow: 0 6px 18px -8px rgba(36, 29, 24, .5); transition: opacity .3s, transform .3s, background .2s }
+#sunbtn svg { width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+#sunbtn.night { color: #8f9bbd }
+#sunbtn.on { background: var(--acc); color: #fff; border-color: transparent }
+#sunbtn.off { opacity: 0; transform: scale(.8); pointer-events: none }
+#sunbar { position: fixed; left: 14px; bottom: 72px; z-index: 7; width: 300px; padding: 12px 14px 10px; border-radius: 18px; transition: opacity .3s, transform .3s; box-shadow: 0 18px 40px -20px rgba(36, 29, 24, .5) }
+.sb-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 18px; background: none; font-size: 22px; line-height: 1; color: var(--mute); padding: 0 }
+.sb-x:hover { color: var(--ink); background: var(--soft) }
+.sb-top { padding-right: 26px }
+#sunbar.off { opacity: 0; transform: translateY(10px) scale(.97); transform-origin: 0 100%; pointer-events: none }
+.sb-top { display: flex; align-items: center; gap: 10px; padding-right: 26px }
 .sb-clock { width: 44px; height: 44px; flex: none }
 .sb-clock .face { fill: var(--soft); stroke: var(--line); stroke-width: 1.4 }
 .sb-clock .ticks line { stroke: var(--mute); stroke-width: 1.2; stroke-linecap: round }
@@ -231,9 +250,11 @@ body.native .dbg { display: none }
 .sb-day { display: none }
 .sb-note { margin: 6px 0 0; font-size: 11.5px; color: var(--mute); line-height: 1.35 }
 @media (max-width: 759px) {
+  #sunbtn { left: 10px; bottom: auto; top: calc(var(--hero-h, 300px) - 52px); width: 44px; height: 44px }
   #sunbar { left: 8px; right: 8px; top: calc(var(--hero-h, 300px) + 6px); bottom: auto; width: auto; padding: 6px 8px 6px 10px; border-radius: 16px; display: flex; align-items: center; gap: 8px }
+  .sb-x { position: static; order: 5; width: 36px; height: 36px; flex: none }
   #sunbar.off { transform: translateY(8px) }
-  .sb-top { display: contents }
+  .sb-top { display: contents; padding: 0 }
   .sb-clock { width: 34px; height: 34px; order: 0 }
   .sb-read { order: 1; flex: none; width: 50px } .sb-title, .sb-info { display: none } .sb-time { font-size: 18px }
   .sb-range { order: 2; flex: 1 } .sb-foot { order: 3 } .sb-play { order: 4; width: 40px; height: 40px }
@@ -262,3 +283,8 @@ body.native .dbg { display: none }
 .elsewhere { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--soft) }
 .elsewhere p { margin: 0 0 6px !important; color: var(--ink) !important; font-weight: 600 }
 .elsewhere span { font-size: 13px; color: var(--mute) } .elsewhere .chips { margin: 6px 0 0 }
+@media (max-width: 759px) {
+  #panel.hcard { padding: 12px 14px 12px }
+  .hc-lead { display: block; font-size: 14px !important; margin: 0 2px 10px !important }
+  .hc-foot .src { white-space: normal }
+}

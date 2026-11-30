@@ -59,7 +59,9 @@ export function runApp(root: HTMLElement): void {
     <aside id="panel" class="glass hcard" aria-live="polite"></aside>
     <div id="hint" class="glass"></div>
     <div id="sky" aria-hidden="true"></div>
+    <button id="sunbtn" class="glass" type="button" aria-controls="sunbar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
     <section id="sunbar" class="glass off" aria-labelledby="sb-title">
+      <button class="sb-x" type="button">×</button>
       <div class="sb-top">
         <svg class="sb-clock" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="face"/><g class="ticks"></g><line class="hh" x1="20" y1="20" x2="20" y2="10"/><line class="mh" x1="20" y1="20" x2="20" y2="6"/><circle cx="20" cy="20" r="1.8" class="pin"/></svg>
         <div class="sb-read"><span class="sb-title" id="sb-title"></span><b class="sb-time"></b><span class="sb-info"></span></div>
@@ -503,7 +505,16 @@ export function runApp(root: HTMLElement): void {
     drawSunbar()
   }
 
-  const sunbar = $('#sunbar'), skyEl = $('#sky')
+  const sunbar = $('#sunbar'), skyEl = $('#sky'), sunBtn = $<HTMLButtonElement>('#sunbtn')
+  // the sun & shadow panel folds into a round button (bottom-left, over the trees); open state is remembered
+  let sunOpen = false
+  try { sunOpen = localStorage.getItem('nv-sun-open') === '1' } catch { /* private mode */ }
+  function setSunOpen(on: boolean): void {
+    sunOpen = on
+    try { localStorage.setItem('nv-sun-open', on ? '1' : '0') } catch { /* ignore */ }
+    renderSunbar()
+    if (on) sunbar.querySelector<HTMLInputElement>('.sb-range')!.focus({ preventScroll: true })
+  }
   const sbRange = sunbar.querySelector<HTMLInputElement>('.sb-range')!, sbPlay = sunbar.querySelector<HTMLButtonElement>('.sb-play')!
   const sbCurve = sunbar.querySelector<SVGPathElement>('.curve')!, sbDot = sunbar.querySelector<SVGCircleElement>('.sundot')!
   sunbar.querySelector('.ticks')!.innerHTML = Array.from({ length: 12 }, (_, i) => {
@@ -536,9 +547,17 @@ export function runApp(root: HTMLElement): void {
   }
   function renderSunbar(): void {
     const L = t(), dl = dayLength(sunSt.day)
-    sunbar.classList.toggle('off', mode !== 'hero')
-    sunbar.setAttribute('aria-hidden', String(mode !== 'hero'))
-    sunbar.inert = mode !== 'hero'
+    const show = mode === 'hero' && sunOpen
+    sunbar.classList.toggle('off', !show)
+    sunbar.setAttribute('aria-hidden', String(!show))
+    sunbar.inert = !show
+    sunBtn.classList.toggle('off', mode !== 'hero')
+    sunBtn.inert = mode !== 'hero'
+    sunBtn.setAttribute('aria-expanded', String(show))
+    sunBtn.setAttribute('aria-label', L.sunTitle); sunBtn.title = L.sunTitle
+    sunBtn.classList.toggle('on', show)
+    sunBtn.classList.toggle('night', sunP.alt < -0.83)
+    sunbar.querySelector('.sb-x')!.setAttribute('aria-label', L.close)
     sunbar.querySelector('.sb-title')!.textContent = L.sunTitle
     sbRange.setAttribute('aria-label', L.sunTime)
     sbPlay.setAttribute('aria-label', sunSt.playing ? L.sunPause : L.sunPlay)
@@ -571,6 +590,9 @@ export function runApp(root: HTMLElement): void {
   }
   sbRange.addEventListener('input', () => { if (sunSt.playing) setPlaying(false); setMin(sbRange.valueAsNumber) })
   sbPlay.addEventListener('click', () => setPlaying(!sunSt.playing))
+  sunBtn.addEventListener('click', () => setSunOpen(!sunOpen))
+  sunbar.querySelector('.sb-x')!.addEventListener('click', () => { setSunOpen(false); sunBtn.focus() })
+  document.addEventListener('pointerdown', e => { if (sunOpen && !(e.target as HTMLElement).closest('#sunbar,#sunbtn')) setSunOpen(false) })
   sunbar.querySelector('.sb-day')!.addEventListener('click', () => { const i = SEASONS.indexOf(sunSt.day as never); setDay(SEASONS[(i + 1) % SEASONS.length]) })
   $('#theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(true); refresh3D(true); render() })
 
@@ -600,6 +622,7 @@ export function runApp(root: HTMLElement): void {
   })
   addEventListener('keydown', e => {
     if (lb.classList.contains('on')) { if (e.key === 'Escape') closeLB(); if (e.key === 'ArrowRight') stepLB(1); if (e.key === 'ArrowLeft') stepLB(-1); return }
+    if (e.key === 'Escape' && sunOpen && mode === 'hero') { setSunOpen(false); sunBtn.focus(); return }
     if ((e.target as HTMLElement).closest('input,textarea')) return
     if (e.key === 'Escape') { if (mode === 'apt') toFloor(); else if (mode === 'floor') toHero() }
     if (mode === 'floor' && e.key === 'ArrowUp' && floor < 5) { e.preventDefault(); openFloor(floor + 1) }
@@ -634,6 +657,7 @@ export function runApp(root: HTMLElement): void {
       const r = c.label.getBoundingClientRect()
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
     },
+    pickAt: (x: number, y: number) => (mode === 'hero' && inHeroArea(x, y) ? heroLayer.pick(x, y, innerWidth, innerHeight, camera) : -1),
     openFloor, toHero, selectApt: (code: string) => { const a = APTS.find(x => x.code === code); if (a) selectApt(a) },
     layouts: () => layouts.map(l => ({ level: l.level, scale: l.scale })),
     toggleSheet, setSun: (m: number, n?: number) => { if (n) sunSt.day = n; setMin(m); renderSunbar() }, sun: () => ({ ...sunP, min: sunSt.min, day: sunSt.day, dir: sunDir.toArray() }), setTheme: (t: 'light' | 'dark') => { theme = t; applyTheme(false); render() },

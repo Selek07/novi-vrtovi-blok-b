@@ -71,11 +71,14 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
   if (s.mode === 'hero') {
     const total = s.floors.reduce((n, F) => n + F.length, 0)
     const free = s.floors.reduce((n, F) => n + counts(F).available, 0)
-    el.innerHTML = `<div class="kick">${L.block}</div><h2>${L.pick}</h2><p>${L.lead(total)}</p>
+    // slim: sits on the lawn bottom-right, never over the building (title · floors · legend + source)
+    el.innerHTML = `<div class="hc-top"><h2>${L.pick}</h2><span>${L.availOf(free, total)}</span></div>
+      <p class="hc-lead">${L.lead(total)}</p>
       <div class="fgrid">${s.floors.map((F, f) => {
         const c = counts(F), col = c.available ? 'var(--available)' : 'var(--sold)'
         return `<button class="fl-row ${s.hoverF === f ? 'on' : ''}" data-f="${f}" aria-label="${L.names[f]}, ${L.availOf(c.available, F.length)}"><b>${L.short[f]}</b><small>${c.available}/${F.length}</small><i style="background:${col}"></i></button>`
-      }).join('')}<div class="lbl">${L.availOf(free, total)}</div></div>${legend(true)}`
+      }).join('')}</div>
+      <div class="hc-foot"><span class="lg">${STATUSES.map(k => `<span><i class="${k}"></i>${L[k]}</span>`).join('')}</span><span class="src" title="${L.demo}">${L.srcShort}</span></div>`
     el.querySelectorAll<HTMLButtonElement>('.fl-row').forEach(b => {
       const f = +b.dataset.f!
       b.addEventListener('click', () => act.openFloor(f))
