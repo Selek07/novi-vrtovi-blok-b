@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
     plugins: single ? [viteSingleFile({ removeViteModuleLoader: true }), inlineFavicon()] : [],
     build: single
       ? { target: 'es2022', outDir: 'dist-single', emptyOutDir: true, assetsInlineLimit: Number.MAX_SAFE_INTEGER, chunkSizeWarningLimit: 100000, reportCompressedSize: false }
-      : { target: 'es2022', outDir: 'dist', assetsInlineLimit: 0 },
+      // dist/ is overwritten in place, not emptied: deleting and recreating folders inside an iCloud-synced
+      // ~/Documents makes iCloud leave "<name> 2" copies. scripts/clean-dupes.mjs prunes stale files afterwards.
+      : { target: 'es2022', outDir: 'dist', assetsInlineLimit: 0, emptyOutDir: false },
   }
 })
