@@ -2,7 +2,7 @@
 // hover frame, white veil for filtered-out apartments, and number labels pinned in 3D (port of v1 buildFloor).
 import {
   BoxGeometry, BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial,
-  PlaneGeometry, SRGBColorSpace, Texture, TextureLoader, Vector3, type Camera, type Material,
+  MultiplyBlending, PlaneGeometry, SRGBColorSpace, Texture, TextureLoader, Vector3, type Camera, type Material,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import gsap from 'gsap'
@@ -11,6 +11,8 @@ import type { FloorLayout } from './layout'
 
 export const WALL_H = 1.15
 export const STATUS_COLOR: Record<Status, number> = { available: 0x2f9e66, reserved: 0xe0a526, sold: 0x8d9095 }
+/** Hover / selection frame: a step deeper than the tint so it reads on top of it. */
+const FRAME_COLOR: Record<Status, number> = { available: 0x1b7a4a, reserved: 0xc98a0c, sold: 0x5e6167 }
 
 const loader = new TextureLoader()
 /** Called when a plan texture has loaded (the app renders on demand). */
@@ -50,9 +52,9 @@ export class FloorCut {
     anisotropy: number,
   ) {
     this.group.name = `cut-${level}`
-    const wallMat = new MeshStandardMaterial({ color: 0xf5f2ec, roughness: 0.9, transparent: true, opacity: 0 })
-    const slabMat = new MeshStandardMaterial({ color: 0xddd7ce, roughness: 0.95, transparent: true, opacity: 0 })
-    const corridorMat = new MeshStandardMaterial({ color: 0xcfc7bc, roughness: 1, transparent: true, opacity: 0 })
+    const wallMat = new MeshStandardMaterial({ color: 0x7a6d63, roughness: 0.85, transparent: true, opacity: 0 })   // dark walls: the plan reads at a glance
+    const slabMat = new MeshStandardMaterial({ color: 0xb8ab9d, roughness: 0.95, transparent: true, opacity: 0 })
+    const corridorMat = new MeshStandardMaterial({ color: 0xece6dd, roughness: 1, transparent: true, opacity: 0 })
     this.own.mat.push(wallMat, slabMat, corridorMat)
     this.fadeMats.push(wallMat, slabMat, corridorMat)
     // slab = the floor plate of the building on this level
@@ -94,15 +96,18 @@ export class FloorCut {
         this.own.geo.push(geo); this.own.mat.push(mat)
         return me
       }
+      // status tint multiplies into the plan (white turns green/amber/grey, the drawing's lines stay dark);
+      // with premultiplied alpha, opacity is the tint strength
       const tint = flat(STATUS_COLOR[a.status], WALL_H + 0.02, 3)
+      Object.assign(tint.material as MeshBasicMaterial, { blending: MultiplyBlending, premultipliedAlpha: true })
       tint.userData.apt = a
       const veil = flat(0xffffff, WALL_H + 0.03, 4)
-      const fg = frameGeo(a.cw, a.ch, 0.14 / p.s, WALL_H + 0.04)
-      const fmat = new MeshBasicMaterial({ color: STATUS_COLOR[a.status], transparent: true, opacity: 0 })
+      const fg = frameGeo(a.cw, a.ch, 0.32 / p.s, WALL_H + 0.05)
+      const fmat = new MeshBasicMaterial({ color: FRAME_COLOR[a.status], transparent: true, opacity: 0 })
       const frame = new Mesh(fg, fmat); frame.renderOrder = 5; g.add(frame)
       this.own.geo.push(fg, planGeo); this.own.mat.push(fmat)
       const label = document.createElement('button')
-      label.className = 'lab'
+      label.className = `lab s-${a.status}`
       label.type = 'button'
       label.innerHTML = `<i class="${a.status}"></i>${String(a.num).padStart(2, '0')}`
       label.addEventListener('click', () => onLabel(a, 'click'))

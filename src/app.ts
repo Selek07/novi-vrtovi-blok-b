@@ -181,19 +181,19 @@ export function runApp(root: HTMLElement): void {
   }
   function baseView(target: Vector3, el: number): View {
     const [offX, offY] = offsetFor(free, innerWidth, innerHeight)
-    return { target, az: portrait() ? -Math.PI / 2 : -0.42, el, dist: 50, photo: 0, offX, offY }
+    return { target, az: portrait() ? -Math.PI / 2 : -0.34, el, dist: 50, photo: 0, offX, offY }
   }
   function floorView(f: number): View {
     const L = layouts[f], y = MASS.floors[f].floor_y, b = L.bounds
-    const v = baseView(new Vector3((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2), portrait() ? 1.12 : 0.92)
-    v.dist = fitDistance(v, corners(b.x0, b.x1, b.z0, b.z1, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, 44)
+    const v = baseView(new Vector3((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2), portrait() ? 1.2 : 1.08)   // higher: more plan, less facade
+    v.dist = fitDistance(v, corners(b.x0, b.x1, b.z0, b.z1, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, portrait() ? 16 : 22)
     return v
   }
   function aptView(a: Apartment): View {
     const p = layouts[a.floor].place.get(a.code)!, y = MASS.floors[a.floor].floor_y
     const hw = (a.fw * p.s) / 2, hd = (a.fd * p.s) / 2
-    const v = baseView(new Vector3(p.x, y, p.z), 1.0)
-    v.dist = fitDistance(v, corners(p.x - hw, p.x + hw, p.z - hd, p.z + hd, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, 48)
+    const v = baseView(new Vector3(p.x, y, p.z), 1.12)
+    v.dist = fitDistance(v, corners(p.x - hw, p.x + hw, p.z - hd, p.z + hd, y, y + WALL_H), floorFov(), innerWidth, innerHeight, free, 40)
     return v
   }
 
@@ -240,6 +240,7 @@ export function runApp(root: HTMLElement): void {
     refresh3D()
     panel.querySelectorAll<HTMLElement>('.list button').forEach(b => b.classList.toggle('on', !!a && b.dataset.c === a.code))
   }
+  const TINT = { available: 0.72, reserved: 0.66, sold: 0.42 }   // multiply strength of the status tint
   function refresh3D(now = false): void {
     if (!cut) return
     needs = now ? 3 : 24                      // tint/veil fades run for 0.3 s
@@ -248,8 +249,9 @@ export function runApp(root: HTMLElement): void {
     for (const c of cut.apts) {
       ;(c.veil.material as unknown as { color: Color }).color.setHex(veil)
       const on = passes(c.a, filt), isH = hoverA === c.a, isS = apt === c.a
-      const tO = isS ? 0 : !on ? 0 : isH ? 0.36 : 0.15
-      const vO = isS ? 0 : apt ? 0.55 : !on ? 0.62 : 0
+      const base = TINT[c.a.status]
+      const tO = isS ? 0 : !on ? 0 : isH ? Math.min(1, base + 0.22) : base
+      const vO = isS ? 0 : apt ? 0.55 : !on ? 0.5 : 0
       const fO = isS || isH ? 1 : 0
       gsap.to((c.tint.material as unknown as { opacity: number }), { opacity: tO, duration: d, overwrite: 'auto' })
       gsap.to((c.veil.material as unknown as { opacity: number }), { opacity: vO, duration: d, overwrite: 'auto' })
@@ -483,7 +485,7 @@ export function runApp(root: HTMLElement): void {
     sun.color.copy(tmpC).lerp(DUSK.sun, td)
     sun.intensity = (DAY.sunI + (DUSK.sunI - DAY.sunI) * td) * sunK
     sun.position.copy(sun.target.position).addScaledVector(shared.uLight.value, 160)
-    shadowMat.opacity = 0.32 * sunK * (1 - 0.4 * td)
+    shadowMat.opacity = 0.12 * sunK * (1 - 0.4 * td)     // a hint of the building's shadow on the lawn, not a grey haze
     shade.setSun(shared.uLight.value, sunK)
     // the photo itself: warm tint at low sun, blue-grey after sunset (multiplied over the photo, like the dusk theme)
     const warm = (1 - smooth(4, 28, sunP.alt)) * sunK
