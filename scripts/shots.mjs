@@ -294,6 +294,20 @@ async function polish(browser, base) {
     })
     if (cover) { const n = Object.values(cover).reduce((a, b) => a + b, 0); report.checks.push({ name: `${tag} ${vpName}: building samples under hero UI`, ok: vpName === 'phone' || n === 0, value: JSON.stringify(cover) }) }
     if (vpName === 'laptop') { await ctx.close(); continue }
+    // smart default filter: 1N (1 of 17 free) → on; 3N (none free) → off + pointer to other floors; user's choice sticks
+    {
+      const st = async () => page.evaluate(() => window.__nv.state())
+      await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
+      const on1 = (await st()).free, line = !!(await page.$('#panel .smart'))
+      await page.evaluate(() => { window.__nv.openFloor(3) }); await idle(page)
+      const on3 = (await st()).free, box = !!(await page.$('#panel .elsewhere'))
+      await page.evaluate(() => { window.__nv.openFloor(2) }); await idle(page)
+      await page.click('#showall'); await sleep(200)
+      await page.evaluate(() => { window.__nv.openFloor(1) }); await idle(page)
+      const after = (await st()).free
+      report.checks.push({ name: `${tag} ${vpName}: smart filter (1N on + line, 3N off + other floors, 'show all' sticks)`, ok: on1 && line && !on3 && box && !after, value: JSON.stringify({ on1, line, on3, box, after }) })
+      await page.reload(); await idle(page); await page.evaluate(() => { window.__nv.setTheme('light') })
+    }
     if (await page.$('#sunbtn')) { await page.click('#sunbtn'); await sleep(500) }
     await shot('hero-sun')
     if (await page.$('#sunbtn')) { await page.mouse.click(vp.width / 2, 60); await sleep(400) }

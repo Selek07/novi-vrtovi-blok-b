@@ -30,6 +30,8 @@ export interface PanelActions {
   toggleSheet(): void
   lightbox(images: { src: string; plan?: boolean; alt: string }[], index: number): void
   similarFree(a: Apartment): void
+  /** the user switched "only available" (smart defaults stop overriding it) */
+  setFree(on: boolean): void
 }
 
 const STATUSES: Status[] = ['available', 'reserved', 'sold']
@@ -103,19 +105,21 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
       <div class="flabel">${L.roomsS}</div>
       <div class="chips" id="rc">${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" aria-pressed="${s.filt.rooms === r}">${r === 0 ? L.all : r === 5 ? '5+' : r}</button>`).join('')}</div>
       <div class="chips"><button id="fr" aria-pressed="${s.filt.free}">${L.onlyFree}</button></div>
+      ${s.filt.free && c.available ? `<div class="smart">${L.freeShown} · <button id="showall">${L.showAll}</button></div>` : ''}
       ${pb ? `<div class="flabel"><span>${L.price}</span><b id="pl">${eur(s.filt.pmin)} – ${eur(s.filt.pmax)}</b></div>
       <div class="range"><div class="track"></div><div class="fill" id="pf" style="left:${pct(s.filt.pmin)}%;right:${100 - pct(s.filt.pmax)}%"></div>
         <input type="range" id="pmin" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmin}" aria-label="${L.price} ${L.from}">
         <input type="range" id="pmax" min="${p0}" max="${p1}" step="5000" value="${s.filt.pmax}" aria-label="${L.price} ${L.to}"></div>` : ''}
-      ${s.filt.free && !c.available ? freeElsewhere(s) : ''}
+      ${!c.available ? freeElsewhere(s) : ''}
       <ul class="list">${F.map(a => `<li><button data-c="${esc(a.code)}" class="${passes(a, s.filt) ? '' : 'off'}"><span class="dot ${a.status}" title="${L[a.status]}"></span><span><b>${esc(a.code)}</b> · ${L.rooms(a.rooms)}</span><em>${num(a.m2)} m²</em></button></li>`).join('')}</ul>
-      ${vis.length || (s.filt.free && !c.available) ? '' : `<p style="margin-top:10px">${L.noMatch}</p>`}${legend(true)}`
+      ${vis.length || !c.available ? '' : `<p style="margin-top:10px">${L.noMatch}</p>`}${legend(true)}`
     el.querySelector('#grab')!.addEventListener('click', act.toggleSheet)
     el.querySelector('#bk')!.addEventListener('click', act.toHero)
     el.querySelector('#up')!.addEventListener('click', () => act.openFloor(s.floor + 1))
     el.querySelector('#dn')!.addEventListener('click', () => act.openFloor(s.floor - 1))
     el.querySelectorAll<HTMLButtonElement>('#rc button').forEach(b => b.addEventListener('click', () => { s.filt.rooms = +b.dataset.r!; act.filtersChanged() }))
-    el.querySelector('#fr')!.addEventListener('click', () => { s.filt.free = !s.filt.free; act.filtersChanged() })
+    el.querySelector('#fr')!.addEventListener('click', () => act.setFree(!s.filt.free))
+    el.querySelector('#showall')?.addEventListener('click', () => act.setFree(false))
     const pmin = el.querySelector<HTMLInputElement>('#pmin'), pmax = el.querySelector<HTMLInputElement>('#pmax')
     const onRange = (commit: boolean) => {
       if (!pmin || !pmax) return

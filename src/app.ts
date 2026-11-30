@@ -25,6 +25,7 @@ import { layoutFloor, type FloorLayout } from './three/layout'
 import { Rig, cloneView, fitDistance, offsetFor, type FreeRect, type View } from './three/rig'
 import { HeroShade } from './three/heroShade'
 import { SEASONS, dayLength, smooth, sunDirection, sunPosition, type SunPos } from './three/sun'
+import { config } from './config'
 import { esc, getLang, setLang, t, type Lang } from './ui/i18n'
 import { counts, passes, priceBounds, renderPanel, type Filters, type Mode, type PanelActions } from './ui/panel'
 
@@ -135,6 +136,13 @@ export function runApp(root: HTMLElement): void {
   const phone = () => innerWidth < MOBILE_MAX
   const resetPrice = (f: number) => { const b = priceBounds(floors[f]); filt.pmin = b ? b[0] : 0; filt.pmax = b ? b[1] : Infinity }
   let cardView: 'render' | 'plan' = 'render'
+  // smart default: few free flats (on the floor or in the building) → show only the free ones, until the user decides
+  let freeTouched = false
+  const nAll = APTS.length, freeAll = APTS.filter(a => a.status === 'available').length
+  function smartFree(f: number): boolean {
+    const n = floors[f].length, k = counts(floors[f]).available
+    return k > 0 && (k / n < config.smartFreeBelow || freeAll / nAll < config.smartFreeBelow)
+  }
 
   // ---------------------------------------------------------------- layout
   const portrait = () => innerWidth / innerHeight < 0.9
@@ -312,6 +320,7 @@ export function runApp(root: HTMLElement): void {
     const fromHero = mode === 'hero'
     const prev = cut
     resetPrice(f); if (fromHero) { filt.rooms = 0; filt.free = false }
+    if (!freeTouched) filt.free = smartFree(f)
     floor = f; apt = null; hoverA = null
     if (fromHero) setPlaying(false)
     setHoverF(-1)
@@ -405,9 +414,10 @@ export function runApp(root: HTMLElement): void {
     setView: v => { cardView = v; render() },
     toggleSheet,
     lightbox: (imgs, i) => openLB(imgs, i),
+    setFree: on => { freeTouched = true; filt.free = on; refresh3D(); render() },
     similarFree: () => {
       // sold apartment → back to its floor showing only what can still be bought (the floor panel points to other floors if none)
-      filt.free = true; filt.rooms = 0
+      filt.free = true; filt.rooms = 0; freeTouched = true
       toFloor(); refresh3D(); render()
       if (phone() && !counts(floors[floor]).available && sheet === 'peek') toggleSheet()   // show where the free ones are
     },
@@ -644,7 +654,7 @@ export function runApp(root: HTMLElement): void {
   // test hooks for scripts/shots.mjs
   const hooks: Record<string, unknown> = {
     ready: false, gsap,
-    state: () => ({ mode, floor, apt: apt?.code ?? null, busy, scale: floor >= 0 ? layouts[floor].scale : null }),
+    state: () => ({ mode, floor, apt: apt?.code ?? null, busy, scale: floor >= 0 ? layouts[floor].scale : null, free: filt.free }),
     floorPoint: (f: number) => {
       const fl = MASS.floors[f]
       const p = f === 5 ? new Vector3(20, (fl.y0 + fl.y1) / 2 + 1, -5) : new Vector3(6, (fl.y0 + Math.min(fl.y1, fl.y0 + 3.1)) / 2, 0.01)
