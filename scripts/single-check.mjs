@@ -103,7 +103,10 @@ for (const [vp, viewport, mobile] of [['desktop', { width: 1440, height: 860 }, 
     const bad = all.filter(a => !a.ok).map(a => a.code)
     check(`${vp}: all apartment cards open with images (${all.length} of 86)`, all.length === 86 && !bad.length, bad.length ? bad : undefined)
     const perf = await page.evaluate(() => window.__nv.perf()); check(`${vp}: plan textures resident on the GPU`, perf.textures > 1, perf)
+    // back to real time: changing the global timescale mid-session leaves new tweens scheduled on the fast clock
+    // (they then wait seconds before starting), so start the rest from a fresh page instead
     await page.evaluate(() => window.__nv.gsap.globalTimeline.timeScale(1))
+    await page.reload({ waitUntil: 'load', timeout: 120000 }); await idle(page)
     await page.evaluate(() => window.__nv.openFloor(5))
     await idle(page).catch(async e => {
       console.log('stuck:', await page.evaluate(() => { const g = window.__nv.gsap, tl = g.globalTimeline; return JSON.stringify({ st: window.__nv.state(), ts: tl.timeScale(), t: tl.time(), kids: tl.getChildren(false).map(c => [c.progress(), c.paused(), c.duration(), c.isActive()]) }) }))
