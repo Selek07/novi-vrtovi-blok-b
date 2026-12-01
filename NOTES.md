@@ -112,3 +112,8 @@ X along the front facade (right), Y up, Z out of the front facade towards the ca
   The 3 really free flats stay free with their real prices; the others say "Cena na povpraševanje" (no invented prices).
 - The UI says so: hero source line "Statusi so ponazoritev · podatki: novogradnje-maribor.si", card/floor footnote
   "… Statusi so ponazoritev." Set `demoStatuses: false` to show the real sales list again.
+
+## Published — 2026-12-01
+- The developer approved; the owner published it as a portfolio piece on his own GitHub only:
+  repo github.com/Selek07/novi-vrtovi-blok-b (public), site https://selek07.github.io/novi-vrtovi-blok-b/
+  (GitHub Pages via .github/workflows/pages.yml; every push to main redeploys).

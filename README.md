@@ -4,9 +4,10 @@ Pitch demo for Novogradnje Maribor (project Novi vrtovi, Block B). The hero phot
 camera-matched 3D model: choose a floor, see every apartment on the real plan, open an apartment card with the
 AI interior visualisation, plan, gallery and contact. Slovenian and English, light and evening theme, phone and desktop.
 
-> **Private until the developer agrees.** Keep this repository private. Making it public publishes the developer's
-> plans and renders. Placement inside each floor and (with `demoStatuses`) the sales statuses are illustrative;
-> the site says so.
+**Live demo:** https://selek07.github.io/novi-vrtovi-blok-b/
+
+> Portfolio piece, published with the developer's approval (2026-12-01). Apartment placement inside each floor
+> and the sales statuses are illustrative; the site says so. Building, plans and renders © Novogradnje Maribor.
 
 ## Publish as a link (GitHub Pages)
 
