@@ -471,8 +471,9 @@ export function runApp(root: HTMLElement): void {
   $('#lang').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang as Lang); render() }))
 
   // ---------------------------------------------------------------- theme (dark = the same scene at dusk)
-  let theme: 'light' | 'dark' = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  try { const v = localStorage.getItem('nv-theme'); if (v === 'light' || v === 'dark') theme = v } catch { /* private mode */ }
+  // always opens in daylight; the evening theme only when the visitor chose it with the moon button (remembered)
+  let theme: 'light' | 'dark' = 'light'
+  try { if (localStorage.getItem('nv-theme-choice') === 'dark') theme = 'dark' } catch { /* private mode */ }
   const DAY = { hemi: new Color(0xffffff), hemiG: new Color(0xd9d1c6), hemiI: 2.1, sun: new Color(0xffffff), sunI: 1.5 }
   const DUSK = { hemi: new Color(0x9db0d6), hemiG: new Color(0x2e2a28), hemiI: 1.35, sun: new Color(0xffb47c), sunI: 0.55 }
   const WARM_TINT = new Color(0xffc596), NIGHT_TINT = new Color(0x5f6c96)
@@ -480,7 +481,6 @@ export function runApp(root: HTMLElement): void {
   const thm = { d: 0 }                                     // theme mix, tweened: 0 day, 1 dusk
   function applyTheme(animate: boolean): void {
     document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('nv-theme', theme) } catch { /* ignore */ }
     gsap.to(thm, { d: theme === 'dark' ? 1 : 0, duration: animate ? D(0.7) : 0, ease: 'power1.inOut', overwrite: 'auto', onUpdate: updateLighting })
   }
 
@@ -607,7 +607,7 @@ export function runApp(root: HTMLElement): void {
   sunbar.querySelector('.sb-x')!.addEventListener('click', () => { setSunOpen(false); sunBtn.focus() })
   document.addEventListener('pointerdown', e => { if (sunOpen && !(e.target as HTMLElement).closest('#sunbar,#sunbtn')) setSunOpen(false) })
   sunbar.querySelector('.sb-day')!.addEventListener('click', () => { const i = SEASONS.indexOf(sunSt.day as never); setDay(SEASONS[(i + 1) % SEASONS.length]) })
-  $('#theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(true); refresh3D(true); render() })
+  $('#theme').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('nv-theme-choice', theme) } catch { /* ignore */ }; applyTheme(true); refresh3D(true); render() })
 
   // ---------------------------------------------------------------- input
   let down: { x: number; y: number } | null = null
@@ -626,6 +626,7 @@ export function runApp(root: HTMLElement): void {
     const mv = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null
     if (mv > 6 || busy) return
     if (mode === 'hero') {
+      if (phone()) return            // phones: floors are chosen with the P–5 buttons only, taps on the photo do nothing
       const f = inHeroArea(e.clientX, e.clientY) ? heroLayer.pick(e.clientX, e.clientY, innerWidth, innerHeight, camera) : -1
       if (f >= 0) openFloor(f)
     } else {

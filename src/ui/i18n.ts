@@ -4,6 +4,7 @@ export type Lang = 'sl' | 'en'
 const sl = {
   loc: 'sl-SI', block: 'Blok B · Maribor', building: 'Stavba', pick: 'Izberite etažo',
   lead: (n: number) => `${n} stanovanj na 6 etažah. Pokažite etažo na fotografiji ali jo izberite spodaj.`,
+  leadPhone: (n: number) => `${n} stanovanj na 6 etažah. Izberite etažo:`,
   names: ['Pritličje', '1. nadstropje', '2. nadstropje', '3. nadstropje', '4. nadstropje', 'Penthouse'],
   short: ['P', '1', '2', '3', '4', '5'],
   availOf: (a: number, n: number) => `${a} od ${n} prostih`,
@@ -36,6 +37,7 @@ export type Texts = typeof sl
 const en: Texts = {
   loc: 'en-GB', block: 'Block B · Maribor', building: 'Building', pick: 'Choose a floor',
   lead: (n: number) => `${n} apartments on 6 floors. Point at a floor on the photo or pick one below.`,
+  leadPhone: (n: number) => `${n} apartments on 6 floors. Choose a floor:`,
   names: ['Ground floor', '1st floor', '2nd floor', '3rd floor', '4th floor', 'Penthouse'],
   short: ['G', '1', '2', '3', '4', '5'],
   availOf: (a: number, n: number) => `${a} of ${n} available`,

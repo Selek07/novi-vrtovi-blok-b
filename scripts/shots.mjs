@@ -33,7 +33,7 @@ async function launch() {
 const report = { milestone: MS, when: new Date().toISOString(), pages: [], errors: [], checks: [] }
 
 async function openPage(browser, url, viewport, opts = {}) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr ?? 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile })
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr ?? 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile, colorScheme: opts.colorScheme ?? 'light' })
   const page = await ctx.newPage()
   page.on('console', m => { if (m.type() === 'error') report.errors.push(`${url} [console] ${m.text()}`) })
   page.on('pageerror', e => report.errors.push(`${url} [pageerror] ${e.message}`))
@@ -279,9 +279,21 @@ async function polish(browser, base) {
   const SMALL = { width: 1280, height: 720 }
   for (const [vpName, vp, opts] of [['desktop', DESKTOP, {}], ['laptop', SMALL, {}], ['phone', MOBILE, { mobile: true, dpr: 3 }]]) {
     if (process.env.NV_ONLY && !process.env.NV_ONLY.split(',').includes(vpName)) continue
-    const { ctx, page } = await openPage(browser, `${base}/`, vp, opts)
+    const { ctx, page } = await openPage(browser, `${base}/`, vp, { ...opts, colorScheme: 'dark' })
     const shot = async name => { await page.screenshot({ path: join(out, `${name}-${vpName}.png`) }); report.pages.push({ name: `${tag}/${name}-${vpName}` }) }
     await idle(page)
+    const th0 = await page.evaluate(() => document.documentElement.dataset.theme)
+    report.checks.push({ name: `${tag} ${vpName}: opens in light mode even when the system is dark`, ok: th0 === 'light', value: th0 })
+    if (vpName === 'phone') {
+      // taps on the building do nothing on phones; the floor buttons still open floors
+      const pt = await page.evaluate(() => window.__nv.floorPoint(2))
+      await page.touchscreen.tap(pt.x, pt.y); await sleep(600)
+      const m1 = await page.evaluate(() => window.__nv.state().mode)
+      await page.tap('#panel .fl-row[data-f="2"]'); await idle(page)
+      const m2 = await page.evaluate(() => window.__nv.state())
+      report.checks.push({ name: `${tag} phone: tap on building ignored, floor button opens the floor`, ok: m1 === 'hero' && m2.mode === 'floor' && m2.floor === 2, value: `${m1} -> ${m2.mode} ${m2.floor}` })
+      await page.evaluate(() => { window.__nv.toHero() }); await idle(page)
+    }
     await page.evaluate(() => { window.__nv.setTheme('light'); try { localStorage.removeItem('nv-sun-open') } catch {} })
     await sleep(400); await shot('hero')
     // how much of the building is under UI (sampled every 6 px with the hover pick); 0 is the goal

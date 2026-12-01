@@ -75,7 +75,7 @@ export function renderPanel(el: HTMLElement, s: PanelState, act: PanelActions, g
     const free = s.floors.reduce((n, F) => n + counts(F).available, 0)
     // slim: sits on the lawn bottom-right, never over the building (title · floors · legend + source)
     el.innerHTML = `<div class="hc-top"><h2>${L.pick}</h2><span>${L.availOf(free, total)}</span></div>
-      <p class="hc-lead">${L.lead(total)}</p>
+      <p class="hc-lead">${L.leadPhone(total)}</p>
       <div class="fgrid">${s.floors.map((F, f) => {
         const c = counts(F), col = c.available ? 'var(--available)' : 'var(--sold)'
         return `<button class="fl-row ${s.hoverF === f ? 'on' : ''}" data-f="${f}" aria-label="${L.names[f]}, ${L.availOf(c.available, F.length)}"><b>${L.short[f]}</b><small>${c.available}/${F.length}</small><i style="background:${col}"></i></button>`
